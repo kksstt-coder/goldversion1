@@ -32,12 +32,12 @@ describe("Unassigned navigation", () => {
     expect(screen.getByRole("status").textContent).toBe("Coming soon");
   });
 
-  it("leaves Vault without a destination or message", () => {
+  it("opens Trade from the central Vault control", () => {
     render(<GoldVaultNavigation />);
     fireEvent.click(screen.getByRole("button", { name: /^Earn$/ }));
-    const vault = screen.getByRole("button", { name: /^Vault$/ });
+    const vault = screen.getByRole("link", { name: /^Vault$/ });
     fireEvent.click(vault);
-    expect(vault.getAttribute("href")).toBeNull();
+    expect(vault.getAttribute("href")).toBe("/trade");
     expect(screen.queryByRole("status")).toBeNull();
   });
 });

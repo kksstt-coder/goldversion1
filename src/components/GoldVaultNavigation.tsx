@@ -89,11 +89,9 @@ const ICONS = {
 /** Matches the supplied navigation; unassigned destinations only select the button. */
 export function GoldVaultNavigation() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const [selection, setSelection] = useState<{ page: "Vault" | "Earn"; pathname: string } | null>(
-    null,
-  );
+  const [selection, setSelection] = useState<{ page: "Earn"; pathname: string } | null>(null);
   const selected = selection?.pathname === pathname ? selection.page : null;
-  const links = { Home: "/", Markets: "/market", Profile: "/profile" } as const;
+  const links = { Home: "/", Markets: "/market", Vault: "/trade", Profile: "/profile" } as const;
 
   return (
     <nav className="gv-navigation" aria-label="Main navigation" id="gv-navigation">
@@ -135,11 +133,11 @@ export function GoldVaultNavigation() {
       </svg>
       <div className="gv-buttons">
         {(Object.keys(ICONS) as (keyof typeof ICONS)[]).map((page) => {
-          if (page === "Vault" || page === "Earn") {
+          if (page === "Earn") {
             return (
               <button
                 key={page}
-                className={`gv-button${page === "Vault" ? " gv-vault-button" : ""}`}
+                className="gv-button"
                 aria-label={page}
                 aria-pressed={selected === page}
                 data-page={page}
@@ -156,7 +154,7 @@ export function GoldVaultNavigation() {
               to={links[page]}
               aria-label={page}
               data-page={page}
-              className="gv-button"
+              className={`gv-button${page === "Vault" ? " gv-vault-button" : ""}`}
               activeOptions={{ exact: true }}
               data-selected={!selected && pathname === links[page]}
               onClick={() => setSelection(null)}
