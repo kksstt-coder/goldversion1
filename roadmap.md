@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Replace bottom navigation with the supplied five-icon design; leave Vault unassigned and show Coming soon for Earn.
 - [x] Phase 1: imToken TRON wallet connection screen (GoldVault Exchange)
 - [x] Navigation after connect (Home, Market, Trade, Profile), stay connected on return, no Disconnect
 - [x] Profile and Home page layouts from the user's samples (look only, sample figures)
