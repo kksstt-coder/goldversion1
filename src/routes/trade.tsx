@@ -4,9 +4,7 @@ import {
   Activity,
   ArrowDownRight,
   ArrowUpRight,
-  ChartNoAxesColumnIncreasing,
   ChevronDown,
-  ChevronRight,
   Clock3,
   Info,
   Wallet,
@@ -35,30 +33,10 @@ function TradePage() {
       <div className="trade-screen -mx-1.5 -my-3 space-y-5">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-xl font-bold">Trade</h1>
-          <button
-            type="button"
-            className="trade-history"
-            onClick={() => setNotice("Order History — Coming soon")}
-          >
-            <Clock3 className="size-4" aria-hidden="true" /> Order History{" "}
-            <ChevronRight className="size-4" aria-hidden="true" />
-          </button>
-        </div>
-        <div className="grid grid-cols-2 gap-2.5">
           <section aria-label="Wallet Balance" className="trade-balance">
-            <Wallet className="size-8 shrink-0 text-primary" aria-hidden="true" />
+            <Wallet className="size-6 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0 border-l border-border pl-2.5">
               <p className="text-[11px] text-muted-foreground">Wallet Balance</p>
-              <p className="text-lg font-bold tabular-nums">$1,250.00</p>
-            </div>
-          </section>
-          <section aria-label="Available for Trade" className="trade-balance">
-            <ChartNoAxesColumnIncreasing
-              className="size-8 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <div className="min-w-0 border-l border-border pl-2.5">
-              <p className="text-[11px] text-muted-foreground">Available for Trade</p>
               <p className="text-lg font-bold tabular-nums">$1,250.00</p>
             </div>
           </section>
