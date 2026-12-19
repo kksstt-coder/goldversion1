@@ -3,11 +3,32 @@ import { GoldVaultNavigation } from "@/components/GoldVaultNavigation";
 import { GoldVaultLogo } from "@/components/GoldVaultLogo";
 import { WalletPanel } from "@/components/WalletPanel";
 import { useWallet } from "@/lib/wallet-context";
+import connectBackground from "@/assets/wallet-connect-background.png.asset.json";
+import connectLogo from "@/assets/goldvault-connect-logo.png.asset.json";
 
 /** Page frame. Until the wallet is connected every page shows the connect screen and no navigation. */
 export function AppShell({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
   const { status, address } = useWallet();
   const connected = status === "connected" && Boolean(address);
+
+  if (!connected) {
+    return (
+      <main className="wallet-connect-page">
+        <img className="wallet-connect-background" src={connectBackground.url} alt="" width={768} height={1365} fetchPriority="high" />
+        <div className="wallet-connect-content">
+          <header className="wallet-connect-brand">
+            <img src={connectLogo.url} alt="GoldVault Exchange" width={1920} height={640} className="wallet-connect-logo" />
+            <p className="wallet-connect-tagline"><span />Premium Gold Trading<span /></p>
+          </header>
+          <WalletPanel />
+          <footer className="wallet-connect-footer">
+            <p>GoldVault Exchange · TRON Mainnet</p>
+            <p>Connection only reads your wallet address. No funds are moved.</p>
+          </footer>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <div className={`flex min-h-dvh flex-col ${connected ? "gv-navigation-space" : ""}`}>
@@ -21,20 +42,9 @@ export function AppShell({ children, compact = false }: { children: ReactNode; c
         </div>
       </header>
 
-      {connected ? (
-        <main className={`flex-1 px-5 ${compact ? "py-3" : "py-8"}`}>
-          <div className="mx-auto w-full max-w-md">{children}</div>
-        </main>
-      ) : (
-        <main className="flex flex-1 items-start justify-center px-5 py-10 sm:items-center sm:py-16">
-          <div className="w-full max-w-md">
-            <p className="mb-4 text-center text-[11px] font-semibold uppercase tracking-[0.32em] text-primary">
-              Premium Gold Trading
-            </p>
-            <WalletPanel />
-          </div>
-        </main>
-      )}
+      <main className={`flex-1 px-5 ${compact ? "py-3" : "py-8"}`}>
+        <div className="mx-auto w-full max-w-md">{children}</div>
+      </main>
 
       <footer className="border-t border-border px-5 py-5 text-center text-xs text-muted-foreground">
         © GoldVault Exchange · Connection only reads your wallet address. No funds are moved.

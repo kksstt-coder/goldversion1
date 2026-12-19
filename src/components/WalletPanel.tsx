@@ -1,86 +1,42 @@
-import type { ReactNode } from "react";
-import { Loader2, ShieldCheck, Smartphone } from "lucide-react";
+import { ArrowRight, Check, Loader2, LockKeyhole, Smartphone, Wallet } from "lucide-react";
 import { useWallet } from "@/lib/wallet-context";
-
-function StatusRow({ tone, label }: { tone: "gold" | "green" | "red" | "muted"; label: string }) {
-  const dot = {
-    gold: "bg-primary",
-    green: "bg-success",
-    red: "bg-destructive",
-    muted: "bg-muted-foreground",
-  }[tone];
-  return (
-    <div className="flex items-center gap-2 text-sm">
-      <span className={`size-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
-      <span className="text-foreground">{label}</span>
-    </div>
-  );
-}
-
-function GoldButton({
-  children,
-  onClick,
-  disabled,
-}: {
-  children: ReactNode;
-  onClick: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-70"
-    >
-      {children}
-    </button>
-  );
-}
+import walletArt from "@/assets/gold-tron-wallet.png.asset.json";
 
 export function WalletPanel() {
   const { status, error, isMobile, connect, openInImToken } = useWallet();
   return (
-    <section className="rounded-2xl border border-border bg-card p-6 sm:p-8" aria-labelledby="wallet-heading">
-      <h1 id="wallet-heading" className="font-display text-3xl font-semibold sm:text-4xl">
-        Connect Wallet
+    <section className="wallet-connect-panel" aria-labelledby="wallet-heading">
+      <img src={walletArt.url} alt="" width={1536} height={1024} className="wallet-connect-art" />
+      <h1 id="wallet-heading" className="wallet-connect-heading">
+        Connect <span>Wallet</span>
       </h1>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        Link your imToken TRON wallet to access GoldVault Exchange.
+      <p className="wallet-connect-description">
+        Connect your TRON wallet to access<br />GoldVault Exchange.
       </p>
-
-      <div className="mt-6 rounded-xl border border-border bg-background/60 px-4 py-3.5">
-        {status === "detecting" && <StatusRow tone="muted" label="Detecting imToken wallet…" />}
-        {(status === "ready" || status === "connecting") && <StatusRow tone="green" label="imToken Detected" />}
-        {status === "not-found" && <StatusRow tone="red" label="imToken not detected" />}
+      <div className="wallet-provider-row">
+        <span className="wallet-provider-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none"><path d="M11 15c-6-1-7 9 0 12 10 6 23-1 22-18-6-2-15 1-16 7-1 6 6 8 9 3" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /><path d="M11 15c4-5 9 0 5 4" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
+        </span>
+        <div className="wallet-provider-copy">
+          <p>imToken Wallet</p>
+          <p>TRON Network <span>• Recommended</span></p>
+        </div>
+        <span className="wallet-provider-state" role="status">
+          {status === "detecting" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : status === "not-found" ? <Smartphone className="size-4" aria-hidden="true" /> : <Check className="size-4" aria-hidden="true" />}
+          {status === "detecting" ? "Checking" : status === "not-found" ? "Not detected" : "Connect"}
+        </span>
       </div>
-
       {status === "not-found" ? (
-        <div className="mt-5 space-y-4">
-          <div className="flex gap-3 rounded-xl border border-gold-line p-4 text-sm leading-relaxed">
-            <Smartphone className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-            <p>
-              Please open this website inside the <strong className="text-primary">imToken app’s DApp browser</strong>{" "}
-              to connect your TRON wallet.
-            </p>
-          </div>
-          {isMobile && <GoldButton onClick={() => void openInImToken()}>Open in imToken</GoldButton>}
-        </div>
+        <>
+          <p className="wallet-connect-guidance">Please open this website inside the <strong>imToken app’s DApp browser</strong> to connect your TRON wallet.</p>
+          {isMobile && <button type="button" className="wallet-connect-button" onClick={() => void openInImToken()}><Wallet aria-hidden="true" />Open in imToken<ArrowRight aria-hidden="true" /></button>}
+        </>
       ) : (
-        <div className="mt-5">
-          <GoldButton onClick={() => void connect()} disabled={status !== "ready"}>
-            {status === "connecting" ? (
-              <>
-                <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-                Waiting for imToken…
-              </>
-            ) : status === "detecting" ? (
-              "Checking wallet…"
-            ) : (
-              "Connect imToken Wallet"
-            )}
-          </GoldButton>
-        </div>
+        <button type="button" className="wallet-connect-button" onClick={() => void connect()} disabled={status !== "ready"}>
+          {status === "connecting" ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Wallet aria-hidden="true" />}
+          {status === "connecting" ? "Waiting for imToken…" : status === "detecting" ? "Checking wallet…" : "Connect imToken Wallet"}
+          <ArrowRight aria-hidden="true" />
+        </button>
       )}
 
       {error && (
@@ -89,9 +45,9 @@ export function WalletPanel() {
         </p>
       )}
 
-      <div className="mt-6 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-        <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
-        Secure Wallet Connection
+      <div className="wallet-connect-security">
+        <LockKeyhole className="size-4 shrink-0" aria-hidden="true" />
+        Secure Connection via imToken DApp Browser
       </div>
     </section>
   );
