@@ -290,16 +290,17 @@
 .gv-button { text-decoration: none; }
 .gv-navigation-space { padding-bottom: calc(clamp(84px, 21.6vw, 145px) + env(safe-area-inset-bottom, 0px)); }
 
-.trade-screen { position: relative; }
+.trade-screen { position: relative; display:grid; gap:8px; }
 .trade-history { display:flex; align-items:center; gap:6px; border:1px solid var(--gold); border-radius:999px; padding:8px 12px; color:var(--gold-bright); font-size:11px; box-shadow:0 0 15px oklch(0.766 0.135 88 / 12%); }
-.trade-balance { display:flex; align-items:center; gap:9px; min-width:0; padding:14px 10px; border:1px solid var(--gold-line); border-radius:15px; background:var(--gradient-panel); }
+.trade-balance { display:flex; align-items:center; gap:7px; min-width:0; padding:6px 9px; border:1px solid var(--gold-line); border-radius:10px; background:var(--gradient-panel); }
 .trade-intervals { display:grid; grid-template-columns:repeat(6,1fr); padding:3px; border:1px solid var(--border); border-radius:18px; background:var(--gradient-panel); }
-.trade-intervals button { min-height:34px; font-size:13px; color:var(--muted-foreground); border:1px solid transparent; border-radius:999px; }
+.trade-intervals button { min-height:30px; font-size:12px; color:var(--muted-foreground); border:1px solid transparent; border-radius:999px; }
 .trade-intervals button[aria-pressed="true"] { border-color:var(--gold-bright); color:var(--gold-bright); box-shadow:0 0 15px oklch(0.766 0.135 88 / 35%),inset 0 0 10px oklch(0.766 0.135 88 / 20%); }
 .trade-chart { overflow:hidden; border:1px solid var(--gold-line); border-radius:15px; background:var(--ink); }
-.trade-chart svg { display:block; width:100%; height:auto; }
-.trade-status { padding:18px; border:1px solid var(--gold-line); border-radius:20px; background:var(--gradient-panel); }
-.trade-action { display:flex; align-items:center; justify-content:center; gap:12px; min-height:49px; border-radius:999px; font-size:20px; font-weight:700; color:var(--soft-white); }
+.trade-chart svg { display:block; width:100%; height:clamp(120px, calc(100dvh - 490px), 300px); }
+.trade-status { padding:10px 12px; border:1px solid var(--gold-line); border-radius:14px; background:var(--gradient-panel); }
+.trade-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.trade-action { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; border-radius:999px; font-size:18px; font-weight:700; color:var(--soft-white); }
 .trade-buy { background:linear-gradient(120deg,var(--trade-up),oklch(0.55 0.2 151)); box-shadow:inset 0 0 12px var(--trade-up); }
 .trade-sell { background:linear-gradient(120deg,var(--trade-down),oklch(0.49 0.21 25)); box-shadow:inset 0 0 12px var(--trade-down); }
 .trade-screen button:focus-visible { outline:2px solid var(--gold-bright); outline-offset:3px; }

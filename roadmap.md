@@ -6,6 +6,6 @@
 - [x] Profile and Home page layouts from the user's samples (look only, sample figures)
 - [ ] Real data and actions for Home and Profile (waits on the user's request)
 - [ ] Market page content (waits on the user's request)
-- [ ] Trade screenshot layout and central gold navigation link
+- [x] Trade screenshot layout and central gold navigation link; compact balance and fitted Buy/Sell controls
 - [ ] Live Trade prices and order execution (waits on the user's request)
 - [ ] Verify connection on a real phone in the imToken DApp browser (needs the user)

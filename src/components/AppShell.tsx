@@ -5,7 +5,7 @@ import { WalletPanel } from "@/components/WalletPanel";
 import { useWallet } from "@/lib/wallet-context";
 
 /** Page frame. Until the wallet is connected every page shows the connect screen and no navigation. */
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
   const { status, address } = useWallet();
   const connected = status === "connected" && Boolean(address);
 
@@ -22,7 +22,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       {connected ? (
-        <main className="flex-1 px-5 py-8">
+        <main className={`flex-1 px-5 ${compact ? "py-3" : "py-8"}`}>
           <div className="mx-auto w-full max-w-md">{children}</div>
         </main>
       ) : (

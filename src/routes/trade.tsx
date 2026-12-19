@@ -29,23 +29,23 @@ function TradePage() {
   const [interval, setInterval] = useState("1m");
   const [notice, setNotice] = useState<string | null>(null);
   return (
-    <AppShell>
-      <div className="trade-screen -mx-1.5 -my-3 space-y-5">
+    <AppShell compact>
+      <div className="trade-screen">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-xl font-bold">Trade</h1>
           <section aria-label="Wallet Balance" className="trade-balance">
-            <Wallet className="size-6 shrink-0 text-primary" aria-hidden="true" />
-            <div className="min-w-0 border-l border-border pl-2.5">
-              <p className="text-[11px] text-muted-foreground">Wallet Balance</p>
-              <p className="text-lg font-bold tabular-nums">$1,250.00</p>
+            <Wallet className="size-4 shrink-0 text-primary" aria-hidden="true" />
+            <div className="min-w-0 border-l border-border pl-2">
+              <p className="text-[10px] leading-tight text-muted-foreground">Wallet Balance</p>
+              <p className="text-sm font-bold leading-tight tabular-nums">$1,250.00</p>
             </div>
           </section>
         </div>
         <section
           aria-label="Gold vs US Dollar"
-          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5"
+          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"
         >
-          <svg viewBox="0 0 64 56" className="size-14" aria-hidden="true">
+          <svg viewBox="0 0 64 56" className="size-10" aria-hidden="true">
             <defs>
               <linearGradient id="trade-gold" x2="1" y2="1">
                 <stop stopColor="var(--gold-bright)" />
@@ -64,13 +64,13 @@ function TradePage() {
             />
           </svg>
           <div className="min-w-0">
-            <h2 className="flex items-center gap-1 text-xl font-bold">
+            <h2 className="flex items-center gap-1 text-lg font-bold">
               XAU/USD <ChevronDown className="size-4" aria-hidden="true" />
             </h2>
             <p className="text-xs text-muted-foreground">Gold vs US Dollar</p>
           </div>
           <div className="text-right">
-            <p className="text-2xl font-bold tabular-nums">2,736.50</p>
+            <p className="text-xl font-bold tabular-nums">2,736.50</p>
             <p className="text-xs font-bold text-trade-up">▲ +24.32 (+0.90%)</p>
           </div>
         </section>
@@ -89,20 +89,20 @@ function TradePage() {
         <GoldChart />
         <section className="trade-status" aria-label="Market information">
           <div className="flex items-center gap-3">
-            <Activity className="size-6 text-primary" aria-hidden="true" />
+            <Activity className="size-4 text-primary" aria-hidden="true" />
             <span className="flex-1 text-sm text-muted-foreground">Market Status</span>
             <span className="flex items-center gap-2 font-bold text-trade-up">
               <span className="size-2.5 rounded-full bg-trade-up" />
               Open
             </span>
           </div>
-          <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-t border-border pt-4">
-            <Clock3 className="size-6 text-primary" aria-hidden="true" />
+          <div className="mt-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-t border-border pt-2">
+            <Clock3 className="size-4 text-primary" aria-hidden="true" />
             <span className="text-sm text-muted-foreground">Trading Hours</span>
             <span className="text-[10px] sm:text-xs">Mon – Sat, 00:00 – 24:00 (UTC)</span>
           </div>
         </section>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="trade-actions">
           <button
             type="button"
             className="trade-action trade-buy"
@@ -149,6 +149,7 @@ function GoldChart() {
     <section aria-label="Sample XAU/USD candlestick chart" className="trade-chart">
       <svg
         viewBox="0 0 420 300"
+        preserveAspectRatio="none"
         role="img"
         aria-label="Gold candlestick chart, sample price 2,736.50"
       >
