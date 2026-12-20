@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EarnRouteImport } from './routes/earn'
 import { Route as MarketRouteImport } from './routes/market'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as TradeRouteImport } from './routes/trade'
@@ -17,6 +18,11 @@ import { Route as TradeRouteImport } from './routes/trade'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EarnRoute = EarnRouteImport.update({
+  id: '/earn',
+  path: '/earn',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarketRoute = MarketRouteImport.update({
@@ -37,12 +43,14 @@ const TradeRoute = TradeRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/earn': typeof EarnRoute
   '/market': typeof MarketRoute
   '/profile': typeof ProfileRoute
   '/trade': typeof TradeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/earn': typeof EarnRoute
   '/market': typeof MarketRoute
   '/profile': typeof ProfileRoute
   '/trade': typeof TradeRoute
@@ -50,20 +58,22 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/earn': typeof EarnRoute
   '/market': typeof MarketRoute
   '/profile': typeof ProfileRoute
   '/trade': typeof TradeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/market' | '/profile' | '/trade'
+  fullPaths: '/' | '/earn' | '/market' | '/profile' | '/trade'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/market' | '/profile' | '/trade'
-  id: '__root__' | '/' | '/market' | '/profile' | '/trade'
+  to: '/' | '/earn' | '/market' | '/profile' | '/trade'
+  id: '__root__' | '/' | '/earn' | '/market' | '/profile' | '/trade'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EarnRoute: typeof EarnRoute
   MarketRoute: typeof MarketRoute
   ProfileRoute: typeof ProfileRoute
   TradeRoute: typeof TradeRoute
@@ -76,6 +86,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/earn': {
+      id: '/earn'
+      path: '/earn'
+      fullPath: '/earn'
+      preLoaderRoute: typeof EarnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/market': {
@@ -104,6 +121,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EarnRoute: EarnRoute,
   MarketRoute: MarketRoute,
   ProfileRoute: ProfileRoute,
   TradeRoute: TradeRoute,

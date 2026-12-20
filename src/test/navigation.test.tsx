@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
@@ -24,20 +24,15 @@ import { GoldVaultNavigation } from "@/components/GoldVaultNavigation";
 
 afterEach(cleanup);
 
-describe("Unassigned navigation", () => {
-  it("shows Coming soon when Earn is selected", () => {
+describe("Bottom navigation destinations", () => {
+  it("opens the Earn page from the Earn control", () => {
     render(<GoldVaultNavigation />);
+    expect(screen.getByRole("link", { name: /^Earn$/ }).getAttribute("href")).toBe("/earn");
     expect(screen.queryByRole("status")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /^Earn$/ }));
-    expect(screen.getByRole("status").textContent).toBe("Coming soon");
   });
 
   it("opens Trade from the central Vault control", () => {
     render(<GoldVaultNavigation />);
-    fireEvent.click(screen.getByRole("button", { name: /^Earn$/ }));
-    const vault = screen.getByRole("link", { name: /^Vault$/ });
-    fireEvent.click(vault);
-    expect(vault.getAttribute("href")).toBe("/trade");
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("link", { name: /^Vault$/ }).getAttribute("href")).toBe("/trade");
   });
 });

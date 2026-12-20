@@ -33,5 +33,12 @@
     "outcome": "Imported standalone demo UI with scoped source palette; tested Buy/Sell, duration, quantity, demo feedback, close/focus and four viewport sizes. No live order execution.",
     "status": "verified",
     "next_action": null
+  },
+  {
+    "capability": "Earn / investment plans page",
+    "source": "https://github.com/kksstt-coder/build-from-example.git",
+    "outcome": "Imported layout as /earn on GoldVault navy/gold tokens; source CDN images unreachable, replaced with generated navy/gold images. Buttons have no actions, as in source.",
+    "status": "pending",
+    "next_action": "browser check; user may supply original images"
   }
 ]

@@ -1,6 +1,6 @@
 # Roadmap
 
-- [x] Replace bottom navigation with the supplied five-icon design; open Trade from the central gold button and show Coming soon for Earn.
+- [x] Replace bottom navigation with the supplied five-icon design; open Trade from the central gold button and open the Earn page from Earn.
 - [x] Phase 1: imToken TRON wallet connection screen (GoldVault Exchange)
 - [x] Navigation after connect (Home, Market, Trade, Profile), stay connected on return, no Disconnect
 - [x] Profile and Home page layouts from the user's samples (look only, sample figures)
@@ -11,3 +11,5 @@
 - [ ] Verify connection on a real phone in the imToken DApp browser (needs the user)
 
 - [x] Import GitHub Buy/Sell order window with original colors; verify controls and phone/desktop fit.
+- [x] Import the Earn page from GitHub in GoldVault navy and gold; Earn navigation opens it.
+- [ ] Earn plan actions and real figures (waits on the user's request)

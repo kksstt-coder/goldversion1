@@ -771,3 +771,8 @@
   z-index: 1101;
   pointer-events: auto;
 }
+
+/* Earn page: the imported layout, on GoldVault navy and gold instead of its source purple. */
+.earn-panel { background-image: var(--gradient-panel); box-shadow: 0 0 0 1px var(--gold-line); }
+.earn-gold-button { background-image: var(--gradient-gold); color: var(--primary-foreground); box-shadow: var(--shadow-gold); }
+.earn-gold-text { background-image: var(--gradient-gold); background-clip: text; color: transparent; }

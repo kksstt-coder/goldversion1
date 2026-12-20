@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 
 const ICONS = {
@@ -86,23 +85,19 @@ const ICONS = {
   ),
 };
 
-/** Matches the supplied navigation; unassigned destinations only select the button. */
+/** Matches the supplied navigation: every control opens its page. */
 export function GoldVaultNavigation() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const [selection, setSelection] = useState<{ page: "Earn"; pathname: string } | null>(null);
-  const selected = selection?.pathname === pathname ? selection.page : null;
-  const links = { Home: "/", Markets: "/market", Vault: "/trade", Profile: "/profile" } as const;
+  const links = {
+    Home: "/",
+    Markets: "/market",
+    Vault: "/trade",
+    Earn: "/earn",
+    Profile: "/profile",
+  } as const;
 
   return (
     <nav className="gv-navigation" aria-label="Main navigation" id="gv-navigation">
-      {selected === "Earn" && (
-        <p
-          role="status"
-          className="absolute inset-x-5 bottom-full mb-2 rounded-xl border border-gold-line bg-card px-4 py-3 text-center text-sm text-primary"
-        >
-          Coming soon
-        </p>
-      )}
       <svg
         className="gv-surface"
         viewBox="0 0 672 145"
@@ -132,37 +127,19 @@ export function GoldVaultNavigation() {
         />
       </svg>
       <div className="gv-buttons">
-        {(Object.keys(ICONS) as (keyof typeof ICONS)[]).map((page) => {
-          if (page === "Earn") {
-            return (
-              <button
-                key={page}
-                className="gv-button"
-                aria-label={page}
-                aria-pressed={selected === page}
-                data-page={page}
-                type="button"
-                onClick={() => setSelection({ page, pathname })}
-              >
-                {ICONS[page]}
-              </button>
-            );
-          }
-          return (
-            <Link
-              key={page}
-              to={links[page]}
-              aria-label={page}
-              data-page={page}
-              className={`gv-button${page === "Vault" ? " gv-vault-button" : ""}`}
-              activeOptions={{ exact: true }}
-              data-selected={!selected && pathname === links[page]}
-              onClick={() => setSelection(null)}
-            >
-              {ICONS[page]}
-            </Link>
-          );
-        })}
+        {(Object.keys(ICONS) as (keyof typeof ICONS)[]).map((page) => (
+          <Link
+            key={page}
+            to={links[page]}
+            aria-label={page}
+            data-page={page}
+            className={`gv-button${page === "Vault" ? " gv-vault-button" : ""}`}
+            activeOptions={{ exact: true }}
+            data-selected={pathname === links[page]}
+          >
+            {ICONS[page]}
+          </Link>
+        ))}
       </div>
     </nav>
   );
