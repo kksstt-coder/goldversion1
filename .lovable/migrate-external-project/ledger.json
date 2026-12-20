@@ -1,6 +1,37 @@
 [
- {"capability":"code","source":"github kksstt007/goldvault-wallet-connect","outcome":"migrate","status":"done","next_action":null},
- {"capability":"image assets","source":"source project CDN pointers","outcome":"re-uploaded to this project","status":"done","next_action":null},
- {"capability":"imToken TRON wallet connection","source":"src/lib/use-imtoken-wallet.ts","outcome":"preserved","status":"pending","next_action":"user verifies on a phone inside the imToken DApp browser"},
- {"capability":"schema, records, auth, storage, secrets, webhooks, schedules","source":"none in source","outcome":"absent","status":"n/a","next_action":null}
+  {
+    "capability": "code",
+    "source": "github kksstt007/goldvault-wallet-connect",
+    "outcome": "migrate",
+    "status": "done",
+    "next_action": null
+  },
+  {
+    "capability": "image assets",
+    "source": "source project CDN pointers",
+    "outcome": "re-uploaded to this project",
+    "status": "done",
+    "next_action": null
+  },
+  {
+    "capability": "imToken TRON wallet connection",
+    "source": "src/lib/use-imtoken-wallet.ts",
+    "outcome": "preserved",
+    "status": "pending",
+    "next_action": "user verifies on a phone inside the imToken DApp browser"
+  },
+  {
+    "capability": "schema, records, auth, storage, secrets, webhooks, schedules",
+    "source": "none in source",
+    "outcome": "absent",
+    "status": "n/a",
+    "next_action": null
+  },
+  {
+    "capability": "Trade Buy/Sell order window",
+    "source": "https://github.com/kksstt-coder/pixel-perfect-ui.git",
+    "outcome": "Imported standalone demo UI with scoped source palette; tested Buy/Sell, duration, quantity, demo feedback, close/focus and four viewport sizes. No live order execution.",
+    "status": "verified",
+    "next_action": null
+  }
 ]

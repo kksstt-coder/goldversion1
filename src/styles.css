@@ -363,3 +363,411 @@
   .wallet-provider-state { font-size:10px; padding-left:6px; }
   .wallet-connect-footer { margin-top:22px; }
 }
+
+/* Original pixel-perfect-ui palette, scoped to the imported order window. */
+.go-theme {
+  --sheet: oklch(0.155 0.055 283);
+  --sheet-top: oklch(0.26 0.055 283);
+  --sheet-outline: oklch(0.32 0.06 283);
+  --surface: oklch(0.205 0.035 283);
+  --control: oklch(0.34 0.03 283);
+  --separator: oklch(0.28 0.033 283);
+  --gold-light: oklch(0.865 0.114 88);
+  --gold-text: oklch(0.795 0.076 86);
+  --positive: oklch(0.65 0.115 155);
+  --backdrop: oklch(0.105 0.018 280 / 74%);
+  --primary: oklch(0.77 0.113 88);
+  --primary-foreground: oklch(0.14 0.05 285);
+  --foreground: oklch(0.98 0 0);
+  --muted-foreground: oklch(0.47 0.025 285);
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--foreground);
+}
+.go-host {
+  position: fixed;
+  inset: auto 0 0;
+  margin: auto;
+  width: min(100%, 480px);
+  height: min(100svh, 947px);
+  container-type: inline-size;
+  pointer-events: none;
+  z-index: 1101;
+}
+.go-host button {
+  font-family: inherit;
+  cursor: pointer;
+}
+.go-host button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+.go-market-shade {
+  position: absolute;
+  inset: 0;
+  background: var(--backdrop);
+}
+.go-trade-sheet {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 62.7%;
+  display: grid;
+  grid-template-rows: 1fr 10fr 0.3fr 4fr 17fr 5fr 13fr 5fr 12fr;
+  row-gap: 3.2%;
+  background: linear-gradient(to bottom, var(--sheet-top), var(--sheet) 7cqw);
+  border-top: 1cqw solid var(--go-sheet-outline);
+  border-radius: 6cqw 6cqw 0 0;
+  padding: min(6.1cqw, 3svh) 5.8cqw min(6cqw, 3svh);
+}
+.go-sheet-grip {
+  height: 1cqw;
+  width: 27cqw;
+  background: var(--separator);
+  border-radius: 1cqw;
+  margin: 0 auto 3cqw;
+}
+.go-asset-header {
+  display: grid;
+  grid-template-columns: 12.1cqw minmax(0, 1fr) auto;
+  gap: 4.4cqw;
+  align-items: center;
+}
+.go-gold-logo {
+  width: 12.1cqw;
+  height: 10.4cqw;
+  color: var(--gold-light);
+}
+.go-logo-ink {
+  fill: var(--primary-foreground);
+}
+.go-asset-name h2 {
+  font-size: 4.35cqw;
+  font-weight: 400;
+  margin: 0 0 1.25cqw;
+  white-space: nowrap;
+}
+.go-asset-name p {
+  font-size: 3.1cqw;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+.go-asset-price {
+  text-align: right;
+}
+.go-asset-price p {
+  font-size: 4.35cqw;
+  margin: 0 0 1.2cqw;
+  white-space: nowrap;
+  letter-spacing: 0.02cqw;
+}
+.go-asset-price span {
+  color: var(--positive);
+  font-size: 3.2cqw;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.7cqw;
+}
+.go-asset-price i {
+  width: 2.25cqw;
+  height: 1.35cqw;
+  background: var(--positive);
+  border-radius: 1cqw 0.9cqw 0.6cqw 0.6cqw;
+  position: relative;
+}
+.go-asset-price i::before {
+  content: "";
+  position: absolute;
+  width: 1.1cqw;
+  height: 0.7cqw;
+  left: 0.55cqw;
+  top: -0.55cqw;
+  border-radius: 1cqw 1cqw 0 0;
+  background: var(--muted-foreground);
+}
+.go-sheet-divider {
+  height: 0.3cqw;
+  background: var(--separator);
+  margin: 4.8cqw 0 5cqw;
+}
+.go-time-title {
+  font-size: 4.3cqw;
+  font-weight: 400;
+  margin: 0 0 3cqw;
+}
+.go-time-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4cqw;
+  padding-right: 2.1cqw;
+}
+.go-time-option {
+  height: 18.5cqw;
+  border: 0;
+  border-radius: 3.2cqw;
+  background: var(--surface);
+  color: var(--foreground);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5cqw;
+}
+.go-time-option strong {
+  font-size: 3.9cqw;
+  font-weight: 600;
+}
+.go-time-option span {
+  font-size: 2.6cqw;
+  color: var(--muted-foreground);
+}
+.go-fee-row,
+.go-available-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 3.75cqw;
+  color: var(--muted-foreground);
+}
+.go-fee-row {
+  margin: 6.7cqw 0 5cqw;
+}
+.go-fee-row span:last-child,
+.go-available-row span:last-child {
+  color: var(--gold-text);
+}
+.go-quantity-control {
+  height: 14.3cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4.7cqw;
+  background: var(--surface);
+  border-radius: 2.2cqw;
+}
+.go-quantity-control > output {
+  font-size: 4.2cqw;
+}
+.go-quantity-control button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.9cqw;
+  height: 5.2cqw;
+  background: var(--control);
+  color: var(--foreground);
+  border: 0;
+  border-radius: 1.3cqw;
+  font-size: 4.5cqw;
+  font-weight: 400;
+  line-height: 1;
+}
+.go-available-row {
+  margin: 4.7cqw 0 6.7cqw;
+}
+.go-continue-button {
+  width: 100%;
+  height: 13.4cqw;
+  border-radius: 2.8cqw;
+  border: 0;
+  color: var(--primary-foreground);
+  background: linear-gradient(110deg, var(--primary), var(--gold-light) 80%);
+  font-size: 3.8cqw;
+  font-weight: 700;
+}
+
+.go-trade-sheet > * {
+  min-height: 0;
+}
+.go-trade-sheet .go-sheet-grip {
+  height: 100%;
+  margin: 0 auto;
+  align-self: center;
+}
+.go-trade-sheet .go-sheet-divider {
+  height: 100%;
+  margin: 0;
+}
+.go-trade-sheet .go-time-title {
+  margin: 0;
+  align-self: center;
+}
+.go-trade-sheet .go-time-option {
+  height: 100%;
+  gap: min(1.5cqw, 0.7svh);
+}
+.go-trade-sheet .go-fee-row,
+.go-trade-sheet .go-available-row {
+  margin: 0;
+}
+.go-trade-sheet .go-quantity-control,
+.go-trade-sheet .go-continue-button {
+  height: 100%;
+}
+
+.go-open-order-button {
+  display: block;
+  width: 88.4%;
+  margin: 6cqw auto;
+  padding: 4cqw;
+  border: 0;
+  border-radius: 2.8cqw;
+  background: linear-gradient(110deg, var(--primary), var(--gold-light));
+  color: var(--primary-foreground);
+  font-weight: 700;
+  font-size: 4cqw;
+}
+.go-order-triggers {
+  display: flex;
+  gap: 4cqw;
+  margin: 6cqw 5.8cqw;
+}
+.go-order-triggers .go-open-order-button {
+  flex: 1;
+  width: auto;
+  margin: 0;
+}
+.go-sell-order-button {
+  background: var(--surface);
+  color: var(--gold-light);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.go-market-shade {
+  z-index: 10;
+  backdrop-filter: blur(4px);
+}
+.go-trade-sheet {
+  z-index: 11;
+  outline: none;
+}
+.go-market-shade[data-state="open"] {
+  animation: go-shade-in 220ms ease-out;
+}
+.go-market-shade[data-state="closed"] {
+  animation: go-shade-out 200ms ease-in;
+}
+.go-trade-sheet[data-state="open"] {
+  animation: go-sheet-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.go-trade-sheet[data-state="closed"] {
+  animation: go-sheet-out 220ms ease-in;
+}
+.go-trade-sheet .go-sheet-grip {
+  background: none;
+  border: 0;
+  position: relative;
+  padding: 0;
+}
+.go-sheet-grip span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 1cqw;
+  background: var(--separator);
+}
+.go-sheet-grip::after {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+.go-time-option[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--primary);
+  background: color-mix(in oklch, var(--surface), var(--primary) 12%);
+}
+.go-time-option[aria-pressed="true"] strong {
+  color: var(--gold-light);
+}
+.go-quantity-control button {
+  position: relative;
+}
+.go-quantity-control button::after {
+  content: "";
+  position: absolute;
+  width: 44px;
+  height: 44px;
+}
+.go-quantity-control button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.go-time-option,
+.go-quantity-control button,
+.go-continue-button,
+.go-open-order-button {
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+.go-time-option:active,
+.go-quantity-control button:not(:disabled):active,
+.go-continue-button:active,
+.go-open-order-button:active {
+  transform: scale(0.96);
+}
+.go-order-feedback {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  inset-inline: 5.8%;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--primary);
+  border-radius: 12px;
+  color: var(--foreground);
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.5;
+  box-shadow: 0 4px 20px var(--backdrop);
+}
+@keyframes go-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes go-sheet-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes go-shade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes go-shade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .go-trade-sheet[data-state],
+  .go-market-shade[data-state] {
+    animation-duration: 1ms;
+  }
+  .go-time-option,
+  .go-quantity-control button,
+  .go-continue-button,
+  .go-open-order-button {
+    transition: none;
+  }
+}
+
+.go-market-shade {
+  position: fixed;
+  z-index: 1100;
+}
+.go-trade-sheet {
+  z-index: 1101;
+  pointer-events: auto;
+}

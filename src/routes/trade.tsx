@@ -1,15 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  Activity,
-  ArrowDownRight,
-  ArrowUpRight,
-  ChevronDown,
-  Clock3,
-  Info,
-  Wallet,
-} from "lucide-react";
+import { Activity, ChevronDown, Clock3, Info, Wallet } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { TetherGoldOrder } from "@/components/tether-gold-order";
 
 export const Route = createFileRoute("/trade")({
   head: () => ({
@@ -27,7 +20,6 @@ export const Route = createFileRoute("/trade")({
 
 function TradePage() {
   const [interval, setInterval] = useState("1m");
-  const [notice, setNotice] = useState<string | null>(null);
   return (
     <AppShell compact>
       <div className="trade-screen">
@@ -102,32 +94,7 @@ function TradePage() {
             <span className="text-[10px] sm:text-xs">Mon – Sat, 00:00 – 24:00 (UTC)</span>
           </div>
         </section>
-        <div className="trade-actions">
-          <button
-            type="button"
-            className="trade-action trade-buy"
-            onClick={() => setNotice("Buy — Coming soon")}
-          >
-            <ArrowUpRight aria-hidden="true" />
-            Buy
-          </button>
-          <button
-            type="button"
-            className="trade-action trade-sell"
-            onClick={() => setNotice("Sell — Coming soon")}
-          >
-            <ArrowDownRight aria-hidden="true" />
-            Sell
-          </button>
-        </div>
-        {notice && (
-          <p
-            role="status"
-            className="rounded-xl border border-gold-line bg-card p-3 text-center text-sm text-primary"
-          >
-            {notice}
-          </p>
-        )}
+        <TetherGoldOrder />
         <p className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground">
           <Info className="size-3" aria-hidden="true" />
           Demo figures and chart · No live orders

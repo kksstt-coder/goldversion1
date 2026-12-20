@@ -9,3 +9,5 @@
 - [x] Trade screenshot layout and central gold navigation link; compact balance and fitted Buy/Sell controls
 - [ ] Live Trade prices and order execution (waits on the user's request)
 - [ ] Verify connection on a real phone in the imToken DApp browser (needs the user)
+
+- [x] Import GitHub Buy/Sell order window with original colors; verify controls and phone/desktop fit.
