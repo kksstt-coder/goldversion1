@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -20,9 +20,17 @@ export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
       { title: "Profile — GoldVault Exchange" },
-      { name: "description", content: "Your GoldVault Exchange account: wallet, balance, deposits, withdrawals and settings." },
+      {
+        name: "description",
+        content:
+          "Your GoldVault Exchange account: wallet, balance, deposits, withdrawals and settings.",
+      },
       { property: "og:title", content: "Profile — GoldVault Exchange" },
-      { property: "og:description", content: "Your GoldVault Exchange account: wallet, balance, deposits, withdrawals and settings." },
+      {
+        property: "og:description",
+        content:
+          "Your GoldVault Exchange account: wallet, balance, deposits, withdrawals and settings.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -30,15 +38,19 @@ export const Route = createFileRoute("/profile")({
   component: ProfilePage,
 });
 
-const ACTIONS: { label: string; icon: LucideIcon; primary?: true }[] = [
+const ACTIONS: { label: string; icon: LucideIcon; primary?: true; to?: "/withdraw" }[] = [
   { label: "Deposit", icon: Download, primary: true },
-  { label: "Withdraw", icon: Upload },
+  { label: "Withdraw", icon: Upload, to: "/withdraw" },
   { label: "Transfer", icon: ArrowLeftRight },
 ];
 
 const MENU: { title: string; detail: string; icon: LucideIcon; viewDetails?: true }[] = [
   { title: "Copy Trading", detail: "Follow top traders and copy trades", icon: TrendingUp },
-  { title: "Receiving Accounts", detail: "Manage your linked bank accounts and digital wallets", icon: Landmark },
+  {
+    title: "Receiving Accounts",
+    detail: "Manage your linked bank accounts and digital wallets",
+    icon: Landmark,
+  },
   { title: "My Referrer", detail: "Your referral: Frank", icon: Users, viewDetails: true },
   { title: "Customer Service", detail: "Get help and support", icon: Headset },
   { title: "Fraud Prevention", detail: "Stay safe with our security tips", icon: ShieldCheck },
@@ -53,18 +65,31 @@ function ProfilePage() {
         <ProfileCard />
 
         <div className="grid grid-cols-3 gap-2.5">
-          {ACTIONS.map(({ label, icon: Icon, primary }) => (
-            <button
-              key={label}
-              type="button"
-              className={`flex h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-primary/60 px-2 text-sm font-bold transition-transform active:scale-[0.97] ${
-                primary ? "bg-gold-gradient text-primary-foreground shadow-gold" : "bg-panel-gradient text-foreground"
-              }`}
-            >
-              <Icon className={`size-[1.15rem] shrink-0 ${primary ? "" : "text-primary"}`} aria-hidden="true" />
-              <span className="truncate">{label}</span>
-            </button>
-          ))}
+          {ACTIONS.map(({ label, icon: Icon, primary, to }) => {
+            const className = `flex h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-primary/60 px-2 text-sm font-bold transition-transform active:scale-[0.97] ${
+              primary
+                ? "bg-gold-gradient text-primary-foreground shadow-gold"
+                : "bg-panel-gradient text-foreground"
+            }`;
+            const body = (
+              <>
+                <Icon
+                  className={`size-[1.15rem] shrink-0 ${primary ? "" : "text-primary"}`}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{label}</span>
+              </>
+            );
+            return to ? (
+              <Link key={label} to={to} className={className}>
+                {body}
+              </Link>
+            ) : (
+              <button key={label} type="button" className={className}>
+                {body}
+              </button>
+            );
+          })}
         </div>
 
         <ul className="space-y-2.5">

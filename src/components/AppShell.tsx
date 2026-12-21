@@ -7,18 +7,44 @@ import connectBackground from "@/assets/wallet-connect-background.png.asset.json
 import connectLogo from "@/assets/goldvault-connect-logo.png.asset.json";
 
 /** Page frame. Until the wallet is connected every page shows the connect screen and no navigation. */
-export function AppShell({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
+export function AppShell({
+  children,
+  compact = false,
+  bare = false,
+}: {
+  children: ReactNode;
+  compact?: boolean;
+  /** Full-screen page that brings its own frame: no header, footer or navigation. */
+  bare?: boolean;
+}) {
   const { status, address } = useWallet();
   const connected = status === "connected" && Boolean(address);
 
   if (!connected) {
     return (
       <main className="wallet-connect-page">
-        <img className="wallet-connect-background" src={connectBackground.url} alt="" width={768} height={1365} fetchPriority="high" />
+        <img
+          className="wallet-connect-background"
+          src={connectBackground.url}
+          alt=""
+          width={768}
+          height={1365}
+          fetchPriority="high"
+        />
         <div className="wallet-connect-content">
           <header className="wallet-connect-brand">
-            <img src={connectLogo.url} alt="GoldVault Exchange" width={1920} height={640} className="wallet-connect-logo" />
-            <p className="wallet-connect-tagline"><span />Premium Gold Trading<span /></p>
+            <img
+              src={connectLogo.url}
+              alt="GoldVault Exchange"
+              width={1920}
+              height={640}
+              className="wallet-connect-logo"
+            />
+            <p className="wallet-connect-tagline">
+              <span />
+              Premium Gold Trading
+              <span />
+            </p>
           </header>
           <WalletPanel />
           <footer className="wallet-connect-footer">
@@ -29,6 +55,8 @@ export function AppShell({ children, compact = false }: { children: ReactNode; c
       </main>
     );
   }
+
+  if (bare) return <>{children}</>;
 
   return (
     <div className={`flex min-h-dvh flex-col ${connected ? "gv-navigation-space" : ""}`}>

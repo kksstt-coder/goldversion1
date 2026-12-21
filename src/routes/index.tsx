@@ -101,13 +101,13 @@ function Index() {
               <Download className="size-[1.15rem]" aria-hidden="true" />
               Deposit
             </button>
-            <button
-              type="button"
+            <Link
+              to="/withdraw"
               className="flex h-12 items-center justify-center gap-2 rounded-full border border-primary/60 bg-panel-gradient text-sm font-bold transition-transform active:scale-[0.97]"
             >
               <Upload className="size-[1.15rem] text-primary" aria-hidden="true" />
               Withdraw
-            </button>
+            </Link>
           </div>
         </section>
 

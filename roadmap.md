@@ -13,3 +13,5 @@
 - [x] Import GitHub Buy/Sell order window with original colors; verify controls and phone/desktop fit.
 - [x] Import the Earn page from GitHub in GoldVault navy and gold; Earn navigation opens it.
 - [ ] Earn plan actions and real figures (waits on the user's request)
+- [x] Import the GitHub withdrawal pages unchanged; Withdraw on Home and Profile opens them.
+- [ ] Real withdrawal submission (waits on the user's request)
