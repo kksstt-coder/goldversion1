@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/AppShell";
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { Bitcoin, Check, ChevronLeft, ChevronRight, Headset } from "lucide-react";
 
@@ -33,6 +33,7 @@ const GOLD = "#f2c744";
 
 function Index() {
   const router = useRouter();
+  const canGoBack = useCanGoBack();
   const [method, setMethod] = useState<Method>("banking");
 
   return (
@@ -51,7 +52,10 @@ function Index() {
               <button
                 type="button"
                 aria-label="Back"
-                onClick={() => router.history.back()}
+                onClick={() => {
+                  if (canGoBack) router.history.back();
+                  else void router.navigate({ to: "/", replace: true });
+                }}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0d1440]"
               >
                 <ChevronLeft className="h-6 w-6" strokeWidth={2.5} />

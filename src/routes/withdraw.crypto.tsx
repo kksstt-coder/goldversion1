@@ -1,9 +1,9 @@
 import { AppShell } from "@/components/AppShell";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { WithdrawalBackLink } from "@/components/WithdrawalBackLink";
 import { useState, type ReactNode } from "react";
 import {
   Calculator,
-  ChevronLeft,
   CircleDollarSign,
   Headset,
   Info,
@@ -81,13 +81,7 @@ function CryptoWithdrawal() {
 
           <div className="relative flex flex-1 flex-col px-[14px] pb-10">
             <header className="grid grid-cols-[40px_minmax(0,1fr)_40px] items-center px-1 pt-3">
-              <Link
-                to="/withdraw"
-                aria-label="Back"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0d1440]"
-              >
-                <ChevronLeft className="h-6 w-6" strokeWidth={2.5} />
-              </Link>
+              <WithdrawalBackLink />
               <h1 className="truncate text-center text-[18px] font-semibold leading-none">
                 Crypto Withdrawal
               </h1>
