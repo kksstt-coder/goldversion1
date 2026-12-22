@@ -14,6 +14,9 @@ import { Route as EarnRouteImport } from './routes/earn'
 import { Route as MarketRouteImport } from './routes/market'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as TradeRouteImport } from './routes/trade'
+import { Route as DepositIndexRouteImport } from './routes/deposit.index'
+import { Route as DepositBankingRouteImport } from './routes/deposit.banking'
+import { Route as DepositCryptoRouteImport } from './routes/deposit.crypto'
 import { Route as WithdrawIndexRouteImport } from './routes/withdraw.index'
 import { Route as WithdrawBankingRouteImport } from './routes/withdraw.banking'
 import { Route as WithdrawCryptoRouteImport } from './routes/withdraw.crypto'
@@ -43,6 +46,21 @@ const TradeRoute = TradeRouteImport.update({
   path: '/trade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DepositIndexRoute = DepositIndexRouteImport.update({
+  id: '/deposit/',
+  path: '/deposit/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DepositBankingRoute = DepositBankingRouteImport.update({
+  id: '/deposit/banking',
+  path: '/deposit/banking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DepositCryptoRoute = DepositCryptoRouteImport.update({
+  id: '/deposit/crypto',
+  path: '/deposit/crypto',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WithdrawIndexRoute = WithdrawIndexRouteImport.update({
   id: '/withdraw/',
   path: '/withdraw/',
@@ -65,8 +83,11 @@ export interface FileRoutesByFullPath {
   '/market': typeof MarketRoute
   '/profile': typeof ProfileRoute
   '/trade': typeof TradeRoute
+  '/deposit/banking': typeof DepositBankingRoute
+  '/deposit/crypto': typeof DepositCryptoRoute
   '/withdraw/banking': typeof WithdrawBankingRoute
   '/withdraw/crypto': typeof WithdrawCryptoRoute
+  '/deposit/': typeof DepositIndexRoute
   '/withdraw/': typeof WithdrawIndexRoute
 }
 export interface FileRoutesByTo {
@@ -75,8 +96,11 @@ export interface FileRoutesByTo {
   '/market': typeof MarketRoute
   '/profile': typeof ProfileRoute
   '/trade': typeof TradeRoute
+  '/deposit/banking': typeof DepositBankingRoute
+  '/deposit/crypto': typeof DepositCryptoRoute
   '/withdraw/banking': typeof WithdrawBankingRoute
   '/withdraw/crypto': typeof WithdrawCryptoRoute
+  '/deposit': typeof DepositIndexRoute
   '/withdraw': typeof WithdrawIndexRoute
 }
 export interface FileRoutesById {
@@ -86,8 +110,11 @@ export interface FileRoutesById {
   '/market': typeof MarketRoute
   '/profile': typeof ProfileRoute
   '/trade': typeof TradeRoute
+  '/deposit/banking': typeof DepositBankingRoute
+  '/deposit/crypto': typeof DepositCryptoRoute
   '/withdraw/banking': typeof WithdrawBankingRoute
   '/withdraw/crypto': typeof WithdrawCryptoRoute
+  '/deposit/': typeof DepositIndexRoute
   '/withdraw/': typeof WithdrawIndexRoute
 }
 export interface FileRouteTypes {
@@ -98,8 +125,11 @@ export interface FileRouteTypes {
     | '/market'
     | '/profile'
     | '/trade'
+    | '/deposit/banking'
+    | '/deposit/crypto'
     | '/withdraw/banking'
     | '/withdraw/crypto'
+    | '/deposit/'
     | '/withdraw/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -108,8 +138,11 @@ export interface FileRouteTypes {
     | '/market'
     | '/profile'
     | '/trade'
+    | '/deposit/banking'
+    | '/deposit/crypto'
     | '/withdraw/banking'
     | '/withdraw/crypto'
+    | '/deposit'
     | '/withdraw'
   id:
     | '__root__'
@@ -118,8 +151,11 @@ export interface FileRouteTypes {
     | '/market'
     | '/profile'
     | '/trade'
+    | '/deposit/banking'
+    | '/deposit/crypto'
     | '/withdraw/banking'
     | '/withdraw/crypto'
+    | '/deposit/'
     | '/withdraw/'
   fileRoutesById: FileRoutesById
 }
@@ -129,8 +165,11 @@ export interface RootRouteChildren {
   MarketRoute: typeof MarketRoute
   ProfileRoute: typeof ProfileRoute
   TradeRoute: typeof TradeRoute
+  DepositBankingRoute: typeof DepositBankingRoute
+  DepositCryptoRoute: typeof DepositCryptoRoute
   WithdrawBankingRoute: typeof WithdrawBankingRoute
   WithdrawCryptoRoute: typeof WithdrawCryptoRoute
+  DepositIndexRoute: typeof DepositIndexRoute
   WithdrawIndexRoute: typeof WithdrawIndexRoute
 }
 
@@ -171,6 +210,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TradeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/deposit/': {
+      id: '/deposit/'
+      path: '/deposit'
+      fullPath: '/deposit/'
+      preLoaderRoute: typeof DepositIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deposit/banking': {
+      id: '/deposit/banking'
+      path: '/deposit/banking'
+      fullPath: '/deposit/banking'
+      preLoaderRoute: typeof DepositBankingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deposit/crypto': {
+      id: '/deposit/crypto'
+      path: '/deposit/crypto'
+      fullPath: '/deposit/crypto'
+      preLoaderRoute: typeof DepositCryptoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/withdraw/': {
       id: '/withdraw/'
       path: '/withdraw'
@@ -201,8 +261,11 @@ const rootRouteChildren: RootRouteChildren = {
   MarketRoute: MarketRoute,
   ProfileRoute: ProfileRoute,
   TradeRoute: TradeRoute,
+  DepositBankingRoute: DepositBankingRoute,
+  DepositCryptoRoute: DepositCryptoRoute,
   WithdrawBankingRoute: WithdrawBankingRoute,
   WithdrawCryptoRoute: WithdrawCryptoRoute,
+  DepositIndexRoute: DepositIndexRoute,
   WithdrawIndexRoute: WithdrawIndexRoute,
 }
 export const routeTree = rootRouteImport

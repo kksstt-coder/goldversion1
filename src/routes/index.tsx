@@ -94,13 +94,13 @@ function Index() {
             </div>
           </div>
           <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
+            <Link
+              to="/deposit"
               className="flex h-12 items-center justify-center gap-2 rounded-full bg-gold-gradient text-sm font-bold text-primary-foreground shadow-gold transition-transform active:scale-[0.97]"
             >
               <Download className="size-[1.15rem]" aria-hidden="true" />
               Deposit
-            </button>
+            </Link>
             <Link
               to="/withdraw"
               className="flex h-12 items-center justify-center gap-2 rounded-full border border-primary/60 bg-panel-gradient text-sm font-bold transition-transform active:scale-[0.97]"

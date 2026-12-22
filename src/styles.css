@@ -292,7 +292,8 @@
 
 .trade-screen { position: relative; display:grid; gap:8px; }
 .trade-history { display:flex; align-items:center; gap:6px; border:1px solid var(--gold); border-radius:999px; padding:8px 12px; color:var(--gold-bright); font-size:11px; box-shadow:0 0 15px oklch(0.766 0.135 88 / 12%); }
-.trade-balance { display:flex; align-items:center; gap:7px; min-width:0; padding:6px 9px; border:1px solid var(--gold-line); border-radius:10px; background:var(--gradient-panel); }
+.trade-balance { position:relative; isolation:isolate; display:flex; align-items:center; gap:7px; min-width:0; min-height:44px; padding:7px 12px; flex-shrink:0; border:0; background:transparent; }
+.trade-balance::before { content:""; position:absolute; inset:-7px 0; z-index:-1; pointer-events:none; border:19px solid transparent; border-image:var(--balance-frame) 300 fill / 19px / 0 stretch; }
 .trade-intervals { display:grid; grid-template-columns:repeat(6,1fr); padding:3px; border:1px solid var(--border); border-radius:18px; background:var(--gradient-panel); }
 .trade-intervals button { min-height:30px; font-size:12px; color:var(--muted-foreground); border:1px solid transparent; border-radius:999px; }
 .trade-intervals button[aria-pressed="true"] { border-color:var(--gold-bright); color:var(--gold-bright); box-shadow:0 0 15px oklch(0.766 0.135 88 / 35%),inset 0 0 10px oklch(0.766 0.135 88 / 20%); }
@@ -776,3 +777,135 @@
 .earn-panel { background-image: var(--gradient-panel); box-shadow: 0 0 0 1px var(--gold-line); }
 .earn-gold-button { background-image: var(--gradient-gold); color: var(--primary-foreground); box-shadow: var(--shadow-gold); }
 .earn-gold-text { background-image: var(--gradient-gold); background-clip: text; color: transparent; }
+
+/* Original simple-deposit-ui palette, isolated from GoldVault and Buy/Sell. */
+.deposit-theme {
+
+  color-scheme: dark;
+  --radius: 1.25rem;
+  --background: oklch(0.16 0.07 266);
+  --foreground: oklch(0.985 0.005 250);
+  --card: oklch(0.2 0.08 266);
+  --card-foreground: oklch(0.985 0.005 250);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --primary: oklch(0.83 0.16 86);
+  --primary-foreground: oklch(0.16 0.07 266);
+  --secondary: oklch(0.24 0.1 266);
+  --secondary-foreground: oklch(0.985 0.005 250);
+  --muted: oklch(0.24 0.1 266);
+  --muted-foreground: oklch(0.8 0.07 282);
+  --accent: oklch(0.26 0.1 266);
+  --accent-foreground: oklch(0.985 0.005 250);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.36 0.1 270);
+  --input: oklch(0.36 0.1 270);
+  --ring: oklch(0.83 0.16 86);
+  --bitcoin: oklch(0.77 0.17 65);
+  --bank: oklch(0.5 0.23 262);
+  --tether: oklch(0.7 0.14 165);
+  --ethereum: oklch(0.62 0.17 275);
+  --qr: oklch(1 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.2 0.08 266);
+  --sidebar-foreground: oklch(0.985 0.005 250);
+  --sidebar-primary: oklch(0.83 0.16 86);
+  --sidebar-primary-foreground: oklch(0.16 0.07 266);
+  --sidebar-accent: oklch(0.26 0.1 266);
+  --sidebar-accent-foreground: oklch(0.985 0.005 250);
+  --sidebar-border: oklch(0.36 0.1 270);
+  --sidebar-ring: oklch(0.83 0.16 86);
+  color-scheme: dark;
+  --radius: 0.875rem;
+  --navy-deep: oklch(0.16 0.08 265);
+  --gold: oklch(0.85 0.17 88);
+  --gold-light: oklch(0.93 0.13 97);
+  --gold-deep: oklch(0.76 0.17 72);
+  --brand-blue: oklch(0.58 0.22 262);
+  --brand-blue-light: oklch(0.72 0.15 255);
+  --on-gold: oklch(0.18 0.06 265);
+
+  --background: oklch(0.19 0.09 265);
+  --foreground: oklch(0.99 0 0);
+  --card: oklch(0.24 0.12 265);
+  --card-foreground: oklch(0.99 0 0);
+  --popover: oklch(0.22 0.11 265);
+  --popover-foreground: oklch(0.99 0 0);
+  --primary: var(--gold);
+  --primary-foreground: var(--on-gold);
+  --secondary: oklch(0.3 0.14 264);
+  --secondary-foreground: oklch(0.99 0 0);
+  --muted: oklch(0.26 0.1 265);
+  --muted-foreground: oklch(0.72 0.07 272);
+  --accent: oklch(0.36 0.17 264);
+  --accent-foreground: oklch(0.99 0 0);
+  --border: oklch(0.45 0.14 265 / 70%);
+  --input: oklch(0.45 0.14 265 / 70%);
+  --ring: var(--gold);
+
+  --gradient-card: linear-gradient(180deg, oklch(0.3 0.15 264) 0%, oklch(0.2 0.1 265) 55%, oklch(0.17 0.08 265) 100%);
+  --gradient-card-border: linear-gradient(120deg, var(--gold) 0%, var(--brand-blue) 22%, oklch(0.4 0.18 264) 55%, var(--brand-blue-light) 80%, var(--brand-blue) 100%);
+  --gradient-card-border-gold: linear-gradient(120deg, var(--gold) 0%, var(--gold-deep) 25%, var(--brand-blue) 55%, var(--brand-blue-light) 100%);
+  --gradient-field: linear-gradient(180deg, oklch(0.2 0.1 265), oklch(0.15 0.07 265));
+  --gradient-gold: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 45%, var(--gold-deep) 100%);
+  --gradient-blue-btn: linear-gradient(180deg, oklch(0.42 0.2 263), oklch(0.27 0.15 265));
+  --shadow-card: 0 0 14px -2px color-mix(in oklab, var(--brand-blue) 70%, transparent), inset 0 1px 0 color-mix(in oklab, var(--brand-blue-light) 30%, transparent);
+  --shadow-gold: 0 0 18px -2px color-mix(in oklab, var(--gold) 65%, transparent), inset 0 2px 0 color-mix(in oklab, white 55%, transparent), inset 0 -3px 0 color-mix(in oklab, var(--gold-deep) 80%, black);
+font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+color:var(--foreground);
+}
+
+@utility dp-glow-card-gold {
+  border: 1.5px solid transparent;
+  background: var(--gradient-card) padding-box, var(--gradient-card-border-gold) border-box;
+  box-shadow: var(--shadow-card);
+}
+
+@utility dp-glow-card {
+  border: 1.5px solid transparent;
+  background: var(--gradient-card) padding-box, var(--gradient-card-border) border-box;
+  box-shadow: var(--shadow-card);
+}
+
+@utility dp-field-surface {
+  background: var(--gradient-field);
+}
+
+@utility dp-gold-surface {
+  background: var(--gradient-gold);
+  box-shadow: var(--shadow-gold);
+}
+
+@utility dp-gold-text {
+  background: var(--gradient-gold);
+  background-clip: text;
+  color: transparent;
+}
+
+@utility dp-blue-btn {
+  background: var(--gradient-blue-btn);
+  box-shadow: 0 0 10px -2px var(--brand-blue), inset 0 1px 0 color-mix(in oklab, var(--brand-blue-light) 60%, transparent);
+}
+
+@utility dp-gold-divider {
+  background: linear-gradient(90deg, transparent, var(--gold) 45%, var(--gold) 55%, transparent);
+}
+
+@theme inline {
+  --color-bitcoin: var(--bitcoin);
+  --color-bank: var(--bank);
+  --color-tether: var(--tether);
+  --color-ethereum: var(--ethereum);
+  --color-qr: var(--qr);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-blue-light: var(--brand-blue-light);
+  --color-navy-deep: var(--navy-deep);
+  --color-on-gold: var(--on-gold);
+}

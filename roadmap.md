@@ -15,3 +15,6 @@
 - [ ] Earn plan actions and real figures (waits on the user's request)
 - [x] Import the GitHub withdrawal pages unchanged; Withdraw on Home and Profile opens them.
 - [ ] Real withdrawal submission (waits on the user's request)
+- [x] Import original GitHub Deposit pages and connect Home/Profile Deposit; verify source UI and Back navigation.
+- [x] Add supplied Trade balance card artwork and verify small screens and longer amounts.
+- [ ] Real deposit accounts and order submission (needs real account details and the user’s request).

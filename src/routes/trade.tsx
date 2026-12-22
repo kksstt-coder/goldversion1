@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Activity, ChevronDown, Clock3, Info, Wallet } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import balanceFrame from "@/assets/trade-balance-frame.webp.asset.json";
+import type { CSSProperties } from "react";
 import { TetherGoldOrder } from "@/components/tether-gold-order";
 
 export const Route = createFileRoute("/trade")({
@@ -25,11 +27,11 @@ function TradePage() {
       <div className="trade-screen">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-xl font-bold">Trade</h1>
-          <section aria-label="Wallet Balance" className="trade-balance">
+          <section aria-label="Wallet Balance" className="trade-balance" style={{ "--balance-frame": `url(${balanceFrame.url})` } as CSSProperties}>
             <Wallet className="size-4 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0 border-l border-border pl-2">
               <p className="text-[10px] leading-tight text-muted-foreground">Wallet Balance</p>
-              <p className="text-sm font-bold leading-tight tabular-nums">$1,250.00</p>
+              <p className="text-sm font-bold leading-tight tabular-nums whitespace-nowrap">$1,250.00</p>
             </div>
           </section>
         </div>

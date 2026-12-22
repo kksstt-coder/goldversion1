@@ -38,8 +38,8 @@ export const Route = createFileRoute("/profile")({
   component: ProfilePage,
 });
 
-const ACTIONS: { label: string; icon: LucideIcon; primary?: true; to?: "/withdraw" }[] = [
-  { label: "Deposit", icon: Download, primary: true },
+const ACTIONS: { label: string; icon: LucideIcon; primary?: true; to?: "/withdraw" | "/deposit" }[] = [
+  { label: "Deposit", icon: Download, primary: true, to: "/deposit" },
   { label: "Withdraw", icon: Upload, to: "/withdraw" },
   { label: "Transfer", icon: ArrowLeftRight },
 ];

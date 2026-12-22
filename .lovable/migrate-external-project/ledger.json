@@ -47,5 +47,12 @@
     "outcome": "Imported unchanged as /withdraw, /withdraw/crypto, /withdraw/banking with original colors and images; Home and Profile Withdraw open it. No withdrawal is submitted, as in source. Checked from Home and Profile at two phone sizes and desktop: method choice, banking and crypto forms, fee maths, scanner open/close, Back.",
     "status": "verified",
     "next_action": null
+  },
+  {
+    "capability": "Deposit UI (method choice, crypto, banking)",
+    "source": "https://github.com/kksstt-coder/simple-deposit-ui.git",
+    "outcome": "Imported original images, scoped source palette and layout; Home/Profile Deposit open it. Browser checked at 402x687, 360x640 and 1280x1800: selection, QR network addresses, copy, bank selection, upload and Back including direct entry. Source accounts are samples; no deposit submitted. Banking feedback states demo only rather than a false submission.",
+    "status": "verified",
+    "next_action": null
   }
 ]
