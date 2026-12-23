@@ -5,7 +5,7 @@
 - [x] Navigation after connect (Home, Market, Trade, Profile), stay connected on return, no Disconnect
 - [x] Profile and Home page layouts from the user's samples (look only, sample figures)
 - [ ] Real data and actions for Home and Profile (waits on the user's request)
-- [ ] Market page content (waits on the user's request)
+- [x] Market page content from GitHub (asset-scout-market); Markets navigation opens it.
 - [x] Trade screenshot layout and central gold navigation link; compact balance and fitted Buy/Sell controls
 - [ ] Live Trade prices and order execution (waits on the user's request)
 - [ ] Verify connection on a real phone in the imToken DApp browser (needs the user)
@@ -18,3 +18,4 @@
 - [x] Import original GitHub Deposit pages and connect Home/Profile Deposit; verify source UI and Back navigation.
 - [x] Add supplied Trade balance card artwork and verify small screens and longer amounts.
 - [ ] Real deposit accounts and order submission (needs real account details and the user’s request).
+- [x] Replace the header TRON Mainnet label with a notification bell.

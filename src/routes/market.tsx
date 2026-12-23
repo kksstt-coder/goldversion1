@@ -1,13 +1,41 @@
 import { createFileRoute } from "@tanstack/react-router";
+
 import { AppShell } from "@/components/AppShell";
+import { GoldVaultNavigation } from "@/components/GoldVaultNavigation";
+import { MarketScreen } from "@/components/market/MarketScreen";
+import { parseCategory, parseSort } from "@/lib/market-data";
+
+interface MarketSearch {
+  q?: string;
+  cat?: string;
+  sort?: string;
+}
+
+function text(value: unknown): string {
+  return typeof value === "string" || typeof value === "number" ? String(value) : "";
+}
 
 export const Route = createFileRoute("/market")({
+  validateSearch: (search: Record<string, unknown>): MarketSearch => {
+    const q = text(search["q"]).slice(0, 40);
+    const cat = text(search["cat"]);
+    const sort = text(search["sort"]);
+    return { ...(q ? { q } : {}), ...(cat ? { cat } : {}), ...(sort ? { sort } : {}) };
+  },
   head: () => ({
     meta: [
       { title: "Market — GoldVault Exchange" },
-      { name: "description", content: "Gold market prices on GoldVault Exchange." },
+      {
+        name: "description",
+        content:
+          "Forex, metals, indices and crypto quotes in one market watchlist with search, categories and sorting.",
+      },
       { property: "og:title", content: "Market — GoldVault Exchange" },
-      { property: "og:description", content: "Gold market prices on GoldVault Exchange." },
+      {
+        property: "og:description",
+        content:
+          "Forex, metals, indices and crypto quotes in one market watchlist with search, categories and sorting.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -16,13 +44,30 @@ export const Route = createFileRoute("/market")({
 });
 
 function MarketPage() {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+
   return (
-    <AppShell>
-      <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-        <h1 className="font-display text-3xl font-semibold">Market</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Live gold prices will appear here.</p>
-        <p className="mt-6 rounded-xl border border-gold-line px-4 py-3.5 text-sm text-foreground">Coming soon.</p>
-      </section>
+    <AppShell bare>
+      <div className="market-theme">
+        <MarketScreen
+          category={parseCategory(search.cat)}
+          query={search.q ?? ""}
+          sort={parseSort(search.sort)}
+          onQueryChange={(value) => {
+            void navigate({
+              to: ".",
+              search: (prev) => {
+                const { q: _q, ...rest } = prev;
+                return value ? { ...rest, q: value } : rest;
+              },
+              replace: true,
+              resetScroll: false,
+            });
+          }}
+        />
+        <GoldVaultNavigation />
+      </div>
     </AppShell>
   );
 }

@@ -54,5 +54,12 @@
     "outcome": "Imported original images, scoped source palette and layout; Home/Profile Deposit open it. Browser checked at 402x687, 360x640 and 1280x1800: selection, QR network addresses, copy, bank selection, upload and Back including direct entry. Source accounts are samples; no deposit submitted. Banking feedback states demo only rather than a false submission.",
     "status": "verified",
     "next_action": null
+  },
+  {
+    "capability": "Market screen (quotes, search, categories, sorting, overview)",
+    "source": "https://github.com/kksstt-coder/asset-scout-market.git",
+    "outcome": "Imported unchanged as /market with the source components, sample quotes and three original images re-hosted on this project's CDN; the Markets navigation button opens it. Palette isolated in .market-theme so GoldVault and the Buy/Sell window are untouched. Browser checked at 402x653, 360x640 and 1280x1800: category filter, search, sort toggle, artwork loading and the overview panel clearing the bottom bar. Quotes are samples; no live feed.",
+    "status": "verified",
+    "next_action": null
   }
 ]
