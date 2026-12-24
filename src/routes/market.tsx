@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { AppShell } from "@/components/AppShell";
+import { AppHeader, AppShell } from "@/components/AppShell";
 import { GoldVaultNavigation } from "@/components/GoldVaultNavigation";
 import { MarketScreen } from "@/components/market/MarketScreen";
 import { parseCategory, parseSort } from "@/lib/market-data";
@@ -50,6 +50,7 @@ function MarketPage() {
   return (
     <AppShell bare>
       <div className="market-theme">
+        <AppHeader />
         <MarketScreen
           category={parseCategory(search.cat)}
           query={search.q ?? ""}

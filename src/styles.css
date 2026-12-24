@@ -74,7 +74,7 @@
   --color-coin-trx: var(--coin-trx);
   --color-coin-btc: var(--coin-btc);
   --color-coin-eth: var(--coin-eth);
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --color-sidebar: var(--sidebar);
@@ -88,45 +88,50 @@
 }
 
 :root {
-  /* GoldVault Exchange: one dark financial theme. */
+  /* Banking Deposit is the shared navy/gold visual language for the platform. */
   --trade-up: oklch(0.76 0.23 151);
   --trade-down: oklch(0.62 0.25 25);
-  --radius: 0.75rem;
-  --navy: oklch(0.185 0.033 258);          /* #0B1424 deep navy */
-  --gold: oklch(0.766 0.135 88);           /* #D4AF37 metallic gold */
-  --charcoal: oklch(0.212 0.014 260);      /* #151A23 charcoal black */
-  --soft-white: oklch(0.97 0 0);           /* #F5F5F5 */
+  --radius: 0.875rem;
+  --navy: oklch(0.19 0.09 265);
+  --navy-deep: oklch(0.16 0.08 265);
+  --gold: oklch(0.85 0.17 88);
+  --gold-light: oklch(0.93 0.13 97);
+  --gold-bright: var(--gold-light);
+  --gold-deep: oklch(0.76 0.17 72);
+  --on-gold: oklch(0.18 0.06 265);
+  --brand-blue: oklch(0.58 0.22 262);
+  --brand-blue-light: oklch(0.72 0.15 255);
+  --charcoal: oklch(0.24 0.12 265);
+  --soft-white: oklch(0.99 0 0);
   --background: var(--navy);
   --foreground: var(--soft-white);
   --card: var(--charcoal);
   --card-foreground: var(--soft-white);
-  --popover: var(--charcoal);
+  --popover: oklch(0.22 0.11 265);
   --popover-foreground: var(--soft-white);
   --primary: var(--gold);
-  --primary-foreground: oklch(0.185 0.033 258);
-  --secondary: oklch(0.26 0.02 258);
+  --primary-foreground: var(--on-gold);
+  --secondary: oklch(0.3 0.14 264);
   --secondary-foreground: var(--soft-white);
-  --muted: oklch(0.25 0.018 258);
-  --muted-foreground: oklch(0.72 0.012 258);
-  --accent: oklch(0.28 0.03 85);
-  --accent-foreground: var(--gold);
-  --destructive: oklch(0.61 0.17 24);      /* #DC4C4C trading red */
+  --muted: oklch(0.26 0.1 265);
+  --muted-foreground: oklch(0.72 0.07 272);
+  --accent: oklch(0.36 0.17 264);
+  --accent-foreground: var(--soft-white);
+  --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: var(--soft-white);
-  --success: oklch(0.62 0.14 157);         /* #16A36A trading green */
+  --success: oklch(0.62 0.14 157);
   --success-foreground: var(--soft-white);
-  --border: oklch(0.3 0.02 258);
-  --gold-line: oklch(0.766 0.135 88 / 35%);
-  --input: oklch(0.3 0.02 258);
-  --gold-bright: oklch(0.88 0.13 92);      /* highlight gold */
-  --gold-deep: oklch(0.62 0.12 80);        /* shaded gold */
-  --ink: oklch(0.14 0.02 258);             /* near-black panel */
-  --coin-usdt: oklch(0.64 0.12 168);       /* coin badge colours */
+  --border: oklch(0.45 0.14 265 / 70%);
+  --gold-line: oklch(0.85 0.17 88 / 45%);
+  --input: var(--border);
+  --ink: var(--navy-deep);
+  --coin-usdt: oklch(0.64 0.12 168);
   --coin-trx: oklch(0.58 0.21 25);
   --coin-btc: oklch(0.74 0.16 62);
   --coin-eth: oklch(0.6 0.15 275);
-  --gradient-gold: linear-gradient(160deg, var(--gold-bright), var(--gold) 45%, var(--gold-deep));
-  --gradient-panel: linear-gradient(180deg, oklch(0.2 0.02 258), var(--ink));
-  --shadow-gold: 0 6px 20px -8px oklch(0.766 0.135 88 / 55%);
+  --gradient-gold: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 45%, var(--gold-deep) 100%);
+  --gradient-panel: linear-gradient(180deg, oklch(0.3 0.15 264) 0%, oklch(0.2 0.1 265) 55%, oklch(0.17 0.08 265) 100%);
+  --shadow-gold: 0 0 18px -2px color-mix(in oklab, var(--gold) 65%, transparent), inset 0 2px 0 color-mix(in oklab, white 55%, transparent), inset 0 -3px 0 color-mix(in oklab, var(--gold-deep) 80%, black);
   --ring: var(--gold);
   --chart-1: var(--gold);
   --chart-2: var(--success);
@@ -136,10 +141,10 @@
   --sidebar: var(--charcoal);
   --sidebar-foreground: var(--soft-white);
   --sidebar-primary: var(--gold);
-  --sidebar-primary-foreground: var(--navy);
-  --sidebar-accent: oklch(0.26 0.02 258);
+  --sidebar-primary-foreground: var(--on-gold);
+  --sidebar-accent: var(--secondary);
   --sidebar-accent-foreground: var(--soft-white);
-  --sidebar-border: oklch(0.3 0.02 258);
+  --sidebar-border: var(--border);
   --sidebar-ring: var(--gold);
   color-scheme: dark;
 }
@@ -174,16 +179,16 @@
 }
 
 .gv-navigation {
-  --nav-background: oklch(from #020B1F l c h);
+  --nav-background: var(--navy-deep);
   --nav-surface: var(--nav-background);
   --nav-surface-top: var(--nav-background);
-  --nav-muted: oklch(0.69 0.016 261);
-  --nav-gold: oklch(0.8 0.104 87);
-  --nav-gold-light: oklch(0.9 0.123 88);
-  --nav-gold-deep: oklch(0.71 0.111 84);
-  --nav-ink: oklch(0.13 0.02 80);
-  --nav-edge: oklch(0.7 0.067 87);
-  --nav-edge-dim: oklch(0.3 0.019 87 / 35%);
+  --nav-muted: var(--muted-foreground);
+  --nav-gold: var(--gold);
+  --nav-gold-light: var(--gold-bright);
+  --nav-gold-deep: var(--gold-deep);
+  --nav-ink: var(--on-gold);
+  --nav-edge: var(--gold);
+  --nav-edge-dim: var(--gold-line);
   z-index: 1000;
 
   --bar-height: clamp(84px, 21.6vw, 145px);
@@ -193,7 +198,7 @@
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
-  max-width: 672px;
+  max-width: 430px;
   height: calc(var(--bar-height) + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(transparent 25%, var(--nav-surface) 25%);
 }
@@ -249,8 +254,8 @@
 }
 
 .gv-coin {
-  --nav-gold: oklch(0.85 0.12 87);
-  --nav-gold-light: oklch(0.94 0.115 90);
+  --nav-gold: var(--gold);
+  --nav-gold-light: var(--gold-bright);
   width: var(--coin-size);
   height: var(--coin-size);
   border-radius: 50%;
@@ -913,41 +918,25 @@ color:var(--foreground);
 /* Original asset-scout-market palette, isolated from GoldVault and Buy/Sell. */
 .market-theme {
   color-scheme: dark;
-  --radius: 0.625rem;
-  --background: oklch(0.244 0.136 263.8);
-  --foreground: oklch(0.985 0.005 260);
-  --card: oklch(0.19 0.1 266);
+  --radius: 0.875rem;
+  --background: var(--navy);
+  --foreground: var(--soft-white);
+  --card: var(--charcoal);
   --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.84 0.165 86);
-  --primary-foreground: oklch(0.17 0.07 266);
-  --secondary: oklch(0.25 0.12 266);
+  --popover-foreground: var(--foreground);
+  --primary: var(--gold);
+  --primary-foreground: var(--on-gold);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.22 0.1 266);
-  --muted-foreground: oklch(0.8 0.065 266);
-  --accent: oklch(0.3 0.14 266);
   --accent-foreground: var(--foreground);
-  --destructive: oklch(0.6 0.22 25);
   --destructive-foreground: var(--foreground);
-  --border: oklch(0.55 0.2 264 / 45%);
-  --input: oklch(0.55 0.2 264 / 45%);
-  --ring: oklch(0.7 0.17 258);
+  --ring: var(--gold);
 
-  /* Brand tokens */
-  --gold: oklch(0.84 0.165 86);
-  --gold-foreground: oklch(0.17 0.07 266);
-  --info: oklch(0.7 0.17 256);
-  --up: oklch(0.62 0.17 148);
-  --down: oklch(0.52 0.2 24);
-  --soft: oklch(0.8 0.09 264);
-
-  --gradient-gold: linear-gradient(
-    180deg,
-    oklch(0.93 0.14 95) 0%,
-    oklch(0.84 0.17 86) 45%,
-    oklch(0.72 0.16 72) 100%
-  );
+  /* Market-specific semantic accents, on the shared Banking Deposit palette. */
+  --gold-foreground: var(--on-gold);
+  --info: var(--brand-blue-light);
+  --up: var(--trade-up);
+  --down: var(--trade-down);
+  --soft: var(--muted-foreground);
   --gradient-up: linear-gradient(
     180deg,
     oklch(0.66 0.17 148) 0%,
@@ -960,18 +949,9 @@ color:var(--foreground);
     oklch(0.45 0.18 24) 55%,
     oklch(0.36 0.14 24) 100%
   );
-  --gradient-panel: linear-gradient(
-    180deg,
-    oklch(0.24 0.13 266 / 78%) 0%,
-    oklch(0.15 0.09 266 / 86%) 100%
-  );
-  --gradient-header: linear-gradient(
-    180deg,
-    oklch(0.36 0.17 264 / 92%) 0%,
-    oklch(0.26 0.14 265 / 92%) 100%
-  );
+  --gradient-header: linear-gradient(180deg, var(--secondary), var(--charcoal));
 
-  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
   color: var(--foreground);
   background-color: var(--background);
 }
@@ -1062,4 +1042,14 @@ color:var(--foreground);
   --color-up: var(--up);
   --color-down: var(--down);
   --color-gold-foreground: var(--gold-foreground);
+}
+
+/* iOS and in-app browsers zoom focused controls below 16px. Keep every form field
+   readable without changing the surrounding page layout. */
+@media (max-width: 767px) {
+  body input:not([type="file"]),
+  body textarea,
+  body select {
+    font-size: 16px !important;
+  }
 }

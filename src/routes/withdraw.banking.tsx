@@ -39,7 +39,7 @@ export const Route = createFileRoute("/withdraw/banking")({
   component: BankingWithdrawal,
 });
 
-const GOLD = "#f2c744";
+const GOLD = "var(--gold)";
 const BALANCE = 1250;
 const FEE = 2;
 
@@ -56,8 +56,8 @@ function BankingWithdrawal() {
 
   return (
     <AppShell bare>
-      <div className="flex min-h-dvh justify-center bg-[#02061c]">
-        <main className="relative flex min-h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#050a2a] text-white">
+      <div className="deposit-theme flex min-h-dvh justify-center bg-navy-deep">
+        <main className="relative flex min-h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-background text-foreground">
           <img
             src={frameAsset.url}
             alt=""
@@ -74,14 +74,14 @@ function BankingWithdrawal() {
               <button
                 type="button"
                 aria-label="Support"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0d1440]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-border dp-field-surface"
               >
                 <Headset className="h-[22px] w-[22px]" strokeWidth={2} />
               </button>
             </header>
 
             {/* Balance */}
-            <section className="mt-3 grid h-[82px] grid-cols-[auto_1px_minmax(0,1fr)] items-center gap-4 rounded-[22px] border border-white/15 bg-[#0a1036] px-5">
+            <section className="mt-3 grid h-[82px] grid-cols-[auto_1px_minmax(0,1fr)] items-center gap-4 rounded-[22px] border border-border dp-field-surface px-5">
               <img
                 src={bankAsset.url}
                 alt=""
@@ -91,7 +91,7 @@ function BankingWithdrawal() {
               />
               <span className="h-[52px] w-px" style={{ backgroundColor: GOLD }} />
               <div className="min-w-0">
-                <p className="flex items-center gap-2 text-[12.5px] text-[#a9b1d9]">
+                <p className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
                   <Wallet className="h-4 w-4 shrink-0" style={{ color: GOLD }} />
                   <span className="truncate">Available Balance</span>
                 </p>
@@ -104,20 +104,20 @@ function BankingWithdrawal() {
             {/* Form */}
             <form className="mt-4 flex flex-col" onSubmit={(e) => e.preventDefault()} noValidate>
               <section
-                className="overflow-hidden rounded-[22px] border-[1.5px] bg-[#070c30]"
+                className="overflow-hidden rounded-[22px] border-[1.5px] dp-glow-card"
                 style={{ borderColor: GOLD }}
               >
-                <div className="flex items-center gap-3.5 rounded-b-[18px] bg-[#1a2048] px-4 py-3">
+                <div className="flex items-center gap-3.5 rounded-b-[18px] bg-secondary px-4 py-3">
                   <span
                     className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
                     style={{ backgroundColor: GOLD }}
                   >
-                    <Info className="h-[18px] w-[18px] text-[#0b0f2e]" strokeWidth={2.5} />
+                    <Info className="h-[18px] w-[18px] text-on-gold" strokeWidth={2.5} />
                   </span>
                   <p className="min-w-0 text-[12.5px] leading-[1.3]">
                     Please enter your bank details carefully.
                     <br />
-                    <span className="text-[#c5cbea]">Make sure the information is correct.</span>
+                    <span className="text-foreground/85">Make sure the information is correct.</span>
                   </p>
                 </div>
 
@@ -129,7 +129,7 @@ function BankingWithdrawal() {
                     value={bankName}
                     onChange={setBankName}
                     labelIcon={<Landmark className="h-6 w-6" />}
-                    trailing={<Landmark className="h-5 w-5 text-[#8f97c9]" />}
+                    trailing={<Landmark className="h-5 w-5 text-muted-foreground" />}
                   />
                   <Field
                     id="account-number"
@@ -139,7 +139,7 @@ function BankingWithdrawal() {
                     onChange={(v) => setAccountNumber(v.replace(/\D/g, ""))}
                     inputMode="numeric"
                     labelIcon={<CreditCard className="h-6 w-6" />}
-                    trailing={<Grid3x3 className="h-5 w-5 text-[#8f97c9]" />}
+                    trailing={<Grid3x3 className="h-5 w-5 text-muted-foreground" />}
                   />
                   <Field
                     id="account-name"
@@ -148,7 +148,7 @@ function BankingWithdrawal() {
                     value={accountName}
                     onChange={setAccountName}
                     labelIcon={<User className="h-6 w-6" />}
-                    trailing={<User className="h-5 w-5 text-[#8f97c9]" />}
+                    trailing={<User className="h-5 w-5 text-muted-foreground" />}
                   />
                   <Field
                     id="amount"
@@ -174,15 +174,15 @@ function BankingWithdrawal() {
 
               {/* Fee summary */}
               <section
-                className="mt-2 grid h-[64px] grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] items-center gap-2 rounded-[22px] border-[1.5px] bg-[#0a1036] px-2.5"
+                className="mt-2 grid h-[64px] grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] items-center gap-2 rounded-[22px] border-[1.5px] dp-field-surface px-2.5"
                 style={{ borderColor: GOLD }}
               >
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#141a4a]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary">
                     <Calculator className="h-5 w-5" style={{ color: GOLD }} />
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-[12.5px] text-[#a9b1d9]">Transaction Fee</p>
+                    <p className="truncate text-[12.5px] text-muted-foreground">Transaction Fee</p>
                     <p className="truncate text-[15px] font-medium" style={{ color: GOLD }}>
                       {formatUsd(FEE)} USD
                     </p>
@@ -190,14 +190,14 @@ function BankingWithdrawal() {
                 </div>
                 <span className="h-9 w-px" style={{ backgroundColor: GOLD }} />
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#141a4a]">
-                    <Wallet className="h-5 w-5 text-[#1fd67c]" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary">
+                    <Wallet className="h-5 w-5 text-trade-up" />
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-[12.5px] text-[#a9b1d9]">You Will Receive</p>
+                    <p className="truncate text-[12.5px] text-muted-foreground">You Will Receive</p>
                     <p
                       data-testid="receive-amount"
-                      className="truncate text-[15px] font-semibold text-[#1fd67c]"
+                      className="truncate text-[15px] font-semibold text-trade-up"
                     >
                       {formatUsd(receive)} USD
                     </p>
@@ -207,16 +207,16 @@ function BankingWithdrawal() {
 
               <button
                 type="submit"
-                className="mt-5 flex h-[52px] w-full items-center justify-center gap-3 rounded-full text-[17px] font-semibold text-[#0b0f2e]"
+                className="dp-gold-surface mt-5 flex h-[52px] w-full items-center justify-center gap-3 rounded-full text-[17px] font-semibold text-on-gold"
                 style={{ backgroundColor: GOLD }}
               >
                 <Send className="h-5 w-5" strokeWidth={2.5} />
                 Confirm Withdrawal
               </button>
 
-              <div className="mx-auto mt-3 flex w-[90%] items-center gap-3 rounded-xl border border-white/15 bg-[#0a1036] px-4 py-2">
+              <div className="mx-auto mt-3 flex w-[90%] items-center gap-3 rounded-xl border border-border dp-field-surface px-4 py-2">
                 <ShieldCheck className="h-6 w-6 shrink-0" style={{ color: GOLD }} />
-                <p className="min-w-0 text-[12px] leading-[1.3] text-[#a9b1d9]">
+                <p className="min-w-0 text-[12px] leading-[1.3] text-muted-foreground">
                   Your withdrawal request will be processed within{" "}
                   <span style={{ color: GOLD }}>1 – 24 hours</span>.
                 </p>
@@ -255,10 +255,10 @@ function Field({
           {labelIcon}
         </span>
         <span className="min-w-0 truncate">
-          {label} <span className="text-[#ff2d2d]">*</span>
+          {label} <span className="text-destructive">*</span>
         </span>
       </label>
-      <div className="mt-1.5 grid h-[42px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border border-white/20 bg-[#0a1036] px-3.5">
+      <div className="mt-1.5 grid h-[42px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border border-border dp-field-surface px-3.5">
         <input
           id={id}
           type="text"
@@ -267,7 +267,7 @@ function Field({
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           autoComplete="off"
-          className="h-full w-full min-w-0 bg-transparent text-[15px] text-white outline-hidden placeholder:text-[#8f97c9]"
+          className="h-full w-full min-w-0 bg-transparent text-[16px] text-foreground outline-hidden placeholder:text-muted-foreground"
         />
         {trailing}
       </div>

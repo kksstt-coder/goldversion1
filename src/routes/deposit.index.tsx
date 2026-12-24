@@ -48,7 +48,7 @@ const methods = [
 ] satisfies ReadonlyArray<{ id: Method; image: string | null } & Record<string, unknown>>;
 
 const continueClass =
-  "relative mt-6 flex h-14 w-full shrink-0 items-center justify-center gap-3 rounded-full bg-primary text-xl font-semibold text-primary-foreground";
+  "dp-gold-surface relative mt-6 flex h-[52px] w-full shrink-0 items-center justify-center gap-3 rounded-full text-[19px] font-semibold text-on-gold";
 
 function DepositPage() {
   const [selected, setSelected] = useState<Method>("crypto");
@@ -56,7 +56,7 @@ function DepositPage() {
   return (
     <DepositFrame>
       <div className="bg-background">
-        <main className="relative mx-auto flex h-dvh min-h-[560px] w-full max-w-md flex-col overflow-hidden bg-background px-5 pb-6 pt-4 text-foreground">
+        <main className="relative mx-auto flex h-dvh min-h-[560px] w-full max-w-[430px] flex-col overflow-hidden bg-background px-[15px] pb-6 pt-4 text-foreground">
           <img
             src={wavesUrl}
             alt=""
@@ -68,7 +68,7 @@ function DepositPage() {
             <DepositBack
               method
               aria-label="Back"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card"
+              className="dp-field-surface flex size-11 shrink-0 items-center justify-center rounded-full border border-border"
             >
               <ChevronLeft className="size-6" strokeWidth={2.5} />
             </DepositBack>
@@ -76,7 +76,7 @@ function DepositPage() {
             <button
               type="button"
               aria-label="Support"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card"
+              className="dp-field-surface flex size-11 shrink-0 items-center justify-center rounded-full border border-border"
             >
               <Headset className="size-6" />
             </button>
@@ -89,7 +89,7 @@ function DepositPage() {
             height={1278}
             loading="eager"
             fetchPriority="high"
-            className="relative mx-auto mt-3 min-h-0 w-full max-h-60 flex-1 object-contain"
+            className="relative mx-auto mt-3 max-h-[clamp(120px,28dvh,220px)] min-h-0 w-full flex-1 object-contain"
           />
 
           <div className="relative mt-3 text-center">
@@ -109,8 +109,8 @@ function DepositPage() {
                   role="radio"
                   aria-checked={active}
                   onClick={() => setSelected(id)}
-                  className={`grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-[2rem] border-2 bg-card px-5 py-4 text-left ${
-                    active ? "border-primary" : "border-border"
+                  className={`grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-[18px] px-4 py-3 text-left ${
+                    active ? "dp-glow-card-gold" : "dp-glow-card"
                   }`}
                 >
                   {image ? (
@@ -127,7 +127,7 @@ function DepositPage() {
                     </span>
                   </span>
                   {active ? (
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                    <span className="dp-gold-surface flex size-8 shrink-0 items-center justify-center rounded-full text-on-gold">
                       <Check className="size-5" strokeWidth={3.5} />
                     </span>
                   ) : (

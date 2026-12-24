@@ -90,7 +90,7 @@ export function MarketScreen({
 
   return (
     <div className="flex min-h-screen justify-center bg-background">
-      <div className="@container w-full max-w-[30rem]">
+      <div className="@container w-full max-w-[430px]">
         <main style={ARTBOARD} className="relative isolate min-h-screen overflow-hidden bg-background px-21 pb-20">
           {/* The artwork is pinned to the top and to the bottom, so its globe and waves keep their shape on any screen height. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">

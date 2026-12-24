@@ -29,7 +29,7 @@ export const Route = createFileRoute("/withdraw/")({
 
 type Method = "banking" | "crypto";
 
-const GOLD = "#f2c744";
+const GOLD = "var(--gold)";
 
 function Index() {
   const router = useRouter();
@@ -38,8 +38,8 @@ function Index() {
 
   return (
     <AppShell bare>
-      <div className="flex min-h-dvh justify-center bg-[#02061c]">
-        <main className="relative flex min-h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#050a2a] text-white">
+      <div className="deposit-theme flex min-h-dvh justify-center bg-navy-deep">
+        <main className="relative flex min-h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-background text-foreground">
           <img
             src={frameAsset.url}
             alt=""
@@ -56,7 +56,7 @@ function Index() {
                   if (canGoBack) router.history.back();
                   else void router.navigate({ to: "/", replace: true });
                 }}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0d1440]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-border dp-field-surface"
               >
                 <ChevronLeft className="h-6 w-6" strokeWidth={2.5} />
               </button>
@@ -66,7 +66,7 @@ function Index() {
               <button
                 type="button"
                 aria-label="Support"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0d1440]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-border dp-field-surface"
               >
                 <Headset className="h-[22px] w-[22px]" strokeWidth={2} />
               </button>
@@ -83,7 +83,7 @@ function Index() {
             <h2 className="mt-4 text-center text-[21px] font-semibold leading-tight">
               Choose Withdrawal Method
             </h2>
-            <p className="mt-2 text-center text-[14px] text-[#a9b1d9]">
+            <p className="mt-2 text-center text-[14px] text-muted-foreground">
               Select how you want to withdraw your funds
             </p>
 
@@ -113,8 +113,8 @@ function Index() {
                 title="Crypto"
                 subtitle="Withdraw to your crypto wallet"
                 icon={
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#f7931a]">
-                    <Bitcoin className="h-8 w-8 text-white" strokeWidth={2.5} />
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-bitcoin">
+                    <Bitcoin className="h-8 w-8 text-foreground" strokeWidth={2.5} />
                   </span>
                 }
               />
@@ -122,7 +122,7 @@ function Index() {
 
             <Link
               to={method === "banking" ? "/withdraw/banking" : "/withdraw/crypto"}
-              className="mt-10 flex h-[52px] w-full items-center justify-center gap-3 rounded-full text-[19px] font-semibold text-[#0b0f2e]"
+              className="dp-gold-surface mt-10 flex h-[52px] w-full items-center justify-center gap-3 rounded-full text-[19px] font-semibold text-on-gold"
               style={{ backgroundColor: GOLD }}
             >
               Continue
@@ -154,23 +154,23 @@ function MethodCard({
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className="grid h-[84px] w-full grid-cols-[60px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-[1.5px] bg-[#0a1036] px-4 text-left"
-      style={{ borderColor: selected ? GOLD : "rgba(255,255,255,0.18)" }}
+      className="grid h-[84px] w-full grid-cols-[60px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-[1.5px] dp-field-surface px-4 text-left"
+      style={{ borderColor: selected ? GOLD : "var(--border)" }}
     >
       <span className="flex h-14 w-[60px] items-center justify-center">{icon}</span>
       <span className="min-w-0">
         <span className="block truncate text-[20px] font-semibold leading-tight">{title}</span>
-        <span className="mt-1 block truncate text-[13px] text-[#a9b1d9]">{subtitle}</span>
+        <span className="mt-1 block truncate text-[13px] text-muted-foreground">{subtitle}</span>
       </span>
       {selected ? (
         <span
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
           style={{ backgroundColor: GOLD }}
         >
-          <Check className="h-4 w-4 text-[#0b0f2e]" strokeWidth={3.5} />
+          <Check className="h-4 w-4 text-on-gold" strokeWidth={3.5} />
         </span>
       ) : (
-        <span className="h-7 w-7 shrink-0 rounded-full border-2 border-[#8088b8]" />
+        <span className="h-7 w-7 shrink-0 rounded-full border-2 border-muted-foreground" />
       )}
     </button>
   );

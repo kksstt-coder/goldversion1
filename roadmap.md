@@ -19,3 +19,6 @@
 - [x] Add supplied Trade balance card artwork and verify small screens and longer amounts.
 - [ ] Real deposit accounts and order submission (needs real account details and the user’s request).
 - [x] Replace the header TRON Mainnet label with a notification bell.
+- [ ] Restore the shared header on Market without changing its imported screen.
+- [ ] Unify platform and Withdrawal styling/fitting to Banking Deposit; keep Buy/Sell window unchanged.
+- [ ] Prevent mobile input auto-zoom and fit Choose Deposit Method on small phones.

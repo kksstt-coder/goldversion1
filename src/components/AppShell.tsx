@@ -7,6 +7,24 @@ import { useWallet } from "@/lib/wallet-context";
 import connectBackground from "@/assets/wallet-connect-background.png.asset.json";
 import connectLogo from "@/assets/goldvault-connect-logo.png.asset.json";
 
+/** Shared brand header used by standard pages and the imported Market screen. */
+export function AppHeader() {
+  return (
+    <header className="border-b border-border bg-background/90">
+      <div className="mx-auto grid w-full max-w-[430px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-[15px] py-3">
+        <GoldVaultLogo />
+        <button
+          type="button"
+          aria-label="Notifications"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-gold-line text-foreground transition-colors hover:bg-accent"
+        >
+          <Bell className="size-5" aria-hidden="true" />
+        </button>
+      </div>
+    </header>
+  );
+}
+
 /** Page frame. Until the wallet is connected every page shows the connect screen and no navigation. */
 export function AppShell({
   children,
@@ -61,21 +79,10 @@ export function AppShell({
 
   return (
     <div className={`flex min-h-dvh flex-col ${connected ? "gv-navigation-space" : ""}`}>
-      <header className="border-b border-border">
-        <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3">
-          <GoldVaultLogo />
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-gold-line text-foreground transition-colors hover:bg-accent"
-          >
-            <Bell className="size-5" aria-hidden="true" />
-          </button>
-        </div>
-      </header>
+      <AppHeader />
 
-      <main className={`flex-1 px-5 ${compact ? "py-3" : "py-8"}`}>
-        <div className="mx-auto w-full max-w-md">{children}</div>
+      <main className={`flex-1 px-[15px] ${compact ? "py-3" : "py-6"}`}>
+        <div className="mx-auto w-full max-w-[430px]">{children}</div>
       </main>
 
       <footer className="border-t border-border px-5 py-5 text-center text-xs text-muted-foreground">
