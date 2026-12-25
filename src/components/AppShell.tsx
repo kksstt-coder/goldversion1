@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { Bell } from "lucide-react";
 import { GoldVaultNavigation } from "@/components/GoldVaultNavigation";
 import { GoldVaultLogo } from "@/components/GoldVaultLogo";
@@ -13,13 +14,13 @@ export function AppHeader() {
     <header className="border-b border-border bg-background/90">
       <div className="mx-auto grid w-full max-w-[430px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-[15px] py-3">
         <GoldVaultLogo />
-        <button
-          type="button"
+        <Link
+          to="/notifications"
           aria-label="Notifications"
           className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-gold-line text-foreground transition-colors hover:bg-accent"
         >
           <Bell className="size-5" aria-hidden="true" />
-        </button>
+        </Link>
       </div>
     </header>
   );

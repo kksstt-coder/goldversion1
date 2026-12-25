@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { BarChart3, ChevronDown, ChevronRight, ChevronUp, ChevronsUpDown, Search, X } from "lucide-react";
 import type { CSSProperties } from "react";
 
+import { quotePrice, type LiveQuote } from "@/lib/live-quotes";
 import background from "@/assets/market-background.png.asset.json";
 import {
   CATEGORIES,
@@ -54,7 +55,7 @@ function ChangeBadge({ change }: { change: number }) {
 
 function InstrumentRow({ item }: { item: Instrument }) {
   return (
-    <li className="glass-panel flex min-h-100 items-center rad-30 py-12 pr-14 pl-22">
+    <li title={Number.isFinite(item.change) ? "Bitfinex USD quote; refreshes every 15 seconds" : "Live quote unavailable; licensed data feed required"} className="glass-panel flex min-h-100 items-center rad-30 py-12 pr-14 pl-22">
       <InstrumentIcon kind={item.icon} className={item.icon === "gold" || item.icon === "silver" || item.icon === "eth" ? "size-74 -mx-2" : "size-70"} />
       <div className="ml-29 w-186 min-w-0 shrink-0">
         <h2 className="fs-27 leading-[1.2] font-bold tracking-tight">{item.symbol}</h2>
@@ -75,17 +76,20 @@ function InstrumentRow({ item }: { item: Instrument }) {
 }
 
 export function MarketScreen({
+  quotes,
   category,
   query,
   sort,
   onQueryChange,
 }: {
+  quotes: Record<string, LiveQuote>;
   category: Category;
   query: string;
   sort: SortDirection | undefined;
   onQueryChange: (value: string) => void;
 }) {
-  const rows = selectInstruments(INSTRUMENTS, { category, query, sort });
+  const instruments = INSTRUMENTS.map((item) => ({ ...item, price: quotePrice(item.symbol, quotes[item.symbol]), change: quotes[item.symbol]?.change ?? Number.NaN }));
+  const rows = selectInstruments(instruments, { category, query, sort });
   const SortIcon = sort === "desc" ? ChevronDown : sort === "asc" ? ChevronUp : ChevronsUpDown;
 
   return (

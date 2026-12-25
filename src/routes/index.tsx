@@ -1,3 +1,6 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { liveQuotesOptions } from "@/lib/live-quotes-query";
+import { quotePrice } from "@/lib/live-quotes";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -26,6 +29,9 @@ import { HomeBanner } from "@/components/HomeBanner";
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(liveQuotesOptions()),
+  errorComponent: () => <AppShell><p>Prices could not load. Please refresh.</p></AppShell>,
+  notFoundComponent: () => <AppShell><p>Page not found.</p></AppShell>,
   head: () => ({
     meta: [
       { title: "Home — GoldVault Exchange" },
@@ -65,6 +71,11 @@ const PANEL = "rounded-2xl border border-gold-line bg-panel-gradient";
 
 // Layout only for now: figures are samples and the buttons have no actions yet.
 function Index() {
+  const { data } = useSuspenseQuery(liveQuotesOptions());
+  const coins = COINS.map((coin) => {
+    const quote = data.quotes[`${coin.symbol}USD`];
+    return { ...coin, price: quote ? `$${quotePrice(`${coin.symbol}USD`, quote)}` : "—", change: quote ? `${quote.change >= 0 ? "+" : ""}${quote.change.toFixed(2)}%` : "—", down: Boolean(quote && quote.change < 0) };
+  });
   const [tab, setTab] = useState<(typeof TABS)[number]>("Popular");
 
   return (
@@ -158,7 +169,7 @@ function Index() {
             ))}
           </div>
           <ul className="mt-2.5 divide-y divide-border border-t border-border">
-            {COINS.map((coin) => (
+            {coins.map((coin) => (
               <li
                 key={coin.symbol}
                 className="grid grid-cols-[auto_minmax(0,1fr)_auto_3.4rem_2.75rem] items-center gap-2.5 px-3.5 py-2.5"
@@ -174,7 +185,7 @@ function Index() {
                   <span className="block truncate text-xs leading-tight text-muted-foreground">{coin.name}</span>
                 </span>
                 <span className="text-right text-sm font-semibold tabular-nums">{coin.price}</span>
-                <span className="text-right text-xs font-semibold text-success tabular-nums">{coin.change}</span>
+                <span className={`text-right text-xs font-semibold tabular-nums ${coin.down ? "text-trade-down" : "text-success"}`} >{coin.change}</span>
                 <svg viewBox="0 0 44 20" className="h-5 w-full text-success" fill="none" aria-hidden="true">
                   <path
                     d="M1 17 L8 13 L13 15 L21 8 L27 11 L34 6 L43 2"

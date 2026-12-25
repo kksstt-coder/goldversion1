@@ -22,3 +22,8 @@
 - [ ] Restore the shared header on Market without changing its imported screen.
 - [ ] Unify platform and Withdrawal styling/fitting to Banking Deposit; keep Buy/Sell window unchanged.
 - [ ] Prevent mobile input auto-zoom and fit Choose Deposit Method on small phones.
+
+- [ ] Trade: TradingView chart, Tether Gold/USD default, market selector, timeframe, Candlestick/Line and default Volume.
+- [ ] Home/Market: replace sample prices with available live quotes; unsupported markets need a licensed data provider.
+- [ ] Import Notifications page and original wallpaper; connect header bell and verify empty list/settings.
+- [ ] Keep Notifications empty until real notices exist; do not display repository samples.

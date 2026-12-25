@@ -61,5 +61,12 @@
     "outcome": "Imported unchanged as /market with the source components, sample quotes and three original images re-hosted on this project's CDN; the Markets navigation button opens it. Palette isolated in .market-theme so GoldVault and the Buy/Sell window are untouched. Browser checked at 402x653, 360x640 and 1280x1800: category filter, search, sort toggle, artwork loading and the overview panel clearing the bottom bar. Quotes are samples; no live feed.",
     "status": "verified",
     "next_action": null
+  },
+  {
+    "capability": "Notifications UI and original wallpaper",
+    "source": "https://github.com/laosnet8940-png/glowinbox-wallpaper-notifications.git",
+    "outcome": "Import source UI and sample notices; no database, auth, external provider, secrets, storage, callbacks or production delivery in source. Session-only read/delete actions.",
+    "status": "pending",
+    "next_action": "Import artwork and verify bell navigation, dialogs, read/delete and phone fit"
   }
 ]

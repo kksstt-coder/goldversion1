@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EarnRouteImport } from './routes/earn'
 import { Route as MarketRouteImport } from './routes/market'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as TradeRouteImport } from './routes/trade'
 import { Route as DepositIndexRouteImport } from './routes/deposit.index'
@@ -34,6 +35,11 @@ const EarnRoute = EarnRouteImport.update({
 const MarketRoute = MarketRouteImport.update({
   id: '/market',
   path: '/market',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/earn': typeof EarnRoute
   '/market': typeof MarketRoute
+  '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/trade': typeof TradeRoute
   '/deposit/banking': typeof DepositBankingRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/earn': typeof EarnRoute
   '/market': typeof MarketRoute
+  '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/trade': typeof TradeRoute
   '/deposit/banking': typeof DepositBankingRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/earn': typeof EarnRoute
   '/market': typeof MarketRoute
+  '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/trade': typeof TradeRoute
   '/deposit/banking': typeof DepositBankingRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/'
     | '/earn'
     | '/market'
+    | '/notifications'
     | '/profile'
     | '/trade'
     | '/deposit/banking'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/'
     | '/earn'
     | '/market'
+    | '/notifications'
     | '/profile'
     | '/trade'
     | '/deposit/banking'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/'
     | '/earn'
     | '/market'
+    | '/notifications'
     | '/profile'
     | '/trade'
     | '/deposit/banking'
@@ -163,6 +175,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EarnRoute: typeof EarnRoute
   MarketRoute: typeof MarketRoute
+  NotificationsRoute: typeof NotificationsRoute
   ProfileRoute: typeof ProfileRoute
   TradeRoute: typeof TradeRoute
   DepositBankingRoute: typeof DepositBankingRoute
@@ -194,6 +207,13 @@ declare module '@tanstack/react-router' {
       path: '/market'
       fullPath: '/market'
       preLoaderRoute: typeof MarketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -259,6 +279,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EarnRoute: EarnRoute,
   MarketRoute: MarketRoute,
+  NotificationsRoute: NotificationsRoute,
   ProfileRoute: ProfileRoute,
   TradeRoute: TradeRoute,
   DepositBankingRoute: DepositBankingRoute,

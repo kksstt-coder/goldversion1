@@ -1,3 +1,5 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { liveQuotesOptions } from "@/lib/live-quotes-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AppHeader, AppShell } from "@/components/AppShell";
@@ -22,6 +24,9 @@ export const Route = createFileRoute("/market")({
     const sort = text(search["sort"]);
     return { ...(q ? { q } : {}), ...(cat ? { cat } : {}), ...(sort ? { sort } : {}) };
   },
+  loader: ({ context }) => context.queryClient.ensureQueryData(liveQuotesOptions()),
+  errorComponent: () => <AppShell><p>Prices could not load. Please refresh.</p></AppShell>,
+  notFoundComponent: () => <AppShell><p>Market not found.</p></AppShell>,
   head: () => ({
     meta: [
       { title: "Market — GoldVault Exchange" },
@@ -44,6 +49,7 @@ export const Route = createFileRoute("/market")({
 });
 
 function MarketPage() {
+  const { data } = useSuspenseQuery(liveQuotesOptions());
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 
@@ -52,6 +58,7 @@ function MarketPage() {
       <div className="market-theme">
         <AppHeader />
         <MarketScreen
+          quotes={data.quotes}
           category={parseCategory(search.cat)}
           query={search.q ?? ""}
           sort={parseSort(search.sort)}

@@ -60,7 +60,11 @@ export function selectInstruments(
   });
   if (opts.sort) {
     const dir = opts.sort === "asc" ? 1 : -1;
-    out.sort((a, b) => (a.change - b.change) * dir);
+    out.sort((a, b) => {
+      if (!Number.isFinite(a.change)) return Number.isFinite(b.change) ? 1 : 0;
+      if (!Number.isFinite(b.change)) return -1;
+      return (a.change - b.change) * dir;
+    });
   }
   return out;
 }
