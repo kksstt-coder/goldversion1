@@ -14,6 +14,21 @@ export function parseTickers(data: unknown): Record<string, LiveQuote> {
   }
   return quotes;
 }
+const BINANCE: Record<string, string> = { XAUTUSDT: 'XAUTUSD', BTCUSDT: 'BTCUSD', ETHUSDT: 'ETHUSD', TRXUSDT: 'TRXUSD' };
+/** Binance 24h ticker rows: lastPrice, priceChange and priceChangePercent arrive as numeric strings. */
+export function parseBinanceTickers(data: unknown): Record<string, LiveQuote> {
+  const quotes: Record<string, LiveQuote> = {};
+  if (!Array.isArray(data)) return quotes;
+  for (const row of data as unknown[]) {
+    if (typeof row !== 'object' || row === null) continue;
+    const item = row as Record<string, unknown>;
+    const symbol = typeof item['symbol'] === 'string' ? BINANCE[item['symbol']] : undefined;
+    const price = Number(item['lastPrice']), change = Number(item['priceChangePercent']), changeAmount = Number(item['priceChange']);
+    if (!symbol || typeof item['lastPrice'] !== 'string' || !Number.isFinite(price) || price <= 0 || !Number.isFinite(change) || !Number.isFinite(changeAmount)) continue;
+    quotes[symbol] = { price, change, changeAmount };
+  }
+  return quotes;
+}
 export function quotePrice(symbol: string, quote?: LiveQuote): string {
   if (!quote) return '—';
   const decimals = symbol === 'USDTUSD' || symbol === 'TRXUSD' ? 4 : 2;
