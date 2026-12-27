@@ -24,7 +24,7 @@ export const Route = createFileRoute("/trade")({
 });
 
 function TradePage() {
-  const [interval, setInterval] = useState<keyof typeof INTERVALS>("1m");
+  const [interval, setInterval] = useState<keyof typeof INTERVALS>("4h");
   const [marketId, setMarketId] = useState("XAUTUSD");
   const [chartStyle, setChartStyle] = useState<ChartStyle>("candlestick");
   const market = TRADE_MARKETS.find((m) => m.id === marketId) ?? TRADE_MARKETS[0]!;
@@ -62,7 +62,7 @@ function TradePage() {
           </div>
         </div>
         <TradingViewChart symbol={market.tv} interval={interval} style={chartStyle} />
-        <TetherGoldOrder />
+        <TetherGoldOrder market={market} />
       </div>
     </AppShell>
   );

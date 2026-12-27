@@ -7,7 +7,7 @@
 - [ ] Real data and actions for Home and Profile (waits on the user's request)
 - [x] Market page content from GitHub (asset-scout-market); Markets navigation opens it.
 - [x] Trade screenshot layout and central gold navigation link; compact balance and fitted Buy/Sell controls
-- [ ] Live Trade prices and order execution (waits on the user's request)
+- [ ] Real Trade order execution (waits on the user's request)
 - [ ] Verify connection on a real phone in the imToken DApp browser (needs the user)
 
 - [x] Import GitHub Buy/Sell order window with original colors; verify controls and phone/desktop fit.
@@ -23,7 +23,7 @@
 - [ ] Unify platform and Withdrawal styling/fitting to Banking Deposit; keep Buy/Sell window unchanged.
 - [ ] Prevent mobile input auto-zoom and fit Choose Deposit Method on small phones.
 
-- [x] Trade: TradingView chart and live price (Binance for Tether Gold/crypto, OANDA for the rest), symbol search, timeframe, Candlestick/Line, one Volume pane; status rows, footer note and logos removed.
+- [x] Trade: Binance-only Tether Gold/BTC/ETH markets, 4h default, TradingView chart and non-clickable live quote, Volume removed, searchable selector and three-stage Buy/Sell countdown window with live prices.
 - [ ] Home/Market: replace sample prices with available live quotes; unsupported markets need a licensed data provider.
 - [ ] Import Notifications page and original wallpaper; connect header bell and verify empty list/settings.
 - [ ] Keep Notifications empty until real notices exist; do not display repository samples.

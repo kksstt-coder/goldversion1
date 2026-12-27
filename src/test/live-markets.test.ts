@@ -3,23 +3,19 @@ import { parseBinanceTickers, parseTickers, quotePrice } from '@/lib/live-quotes
 import { chartConfig, filterMarkets, INTERVALS, TRADE_MARKETS } from '@/lib/trading-chart';
 import { INSTRUMENTS, selectInstruments } from '@/lib/market-data';
 describe('live market rules', () => {
-  it('defaults to Tether Gold/USD rather than spot gold', () => {
+  it('defaults to Tether Gold/USD on Binance', () => {
     expect(TRADE_MARKETS[0]?.label).toBe('Tether Gold/USD');
     expect(TRADE_MARKETS[0]?.tv).toBe('BINANCE:XAUTUSDT');
   });
-  it('takes Tether Gold and crypto from Binance and the other markets from OANDA', () => {
-    expect(TRADE_MARKETS.filter((m) => m.source === 'BINANCE').map((m) => m.tv)).toEqual(['BINANCE:XAUTUSDT','BINANCE:BTCUSDT','BINANCE:ETHUSDT']);
-    expect(TRADE_MARKETS.filter((m) => m.source === 'OANDA')).toHaveLength(8);
-    expect(TRADE_MARKETS).toHaveLength(11);
+  it('keeps only the three requested Binance markets', () => {
+    expect(TRADE_MARKETS.map((market) => market.label)).toEqual(['Tether Gold/USD', 'BTC/USD', 'ETH/USD']);
+    expect(TRADE_MARKETS.every((market) => market.source === 'BINANCE')).toBe(true);
   });
-  it('filters the symbol search by category tab and typed text', () => {
-    expect(filterMarkets('all','')).toHaveLength(11);
-    expect(filterMarkets('forex','').map((m) => m.id)).toEqual(['EURUSD','GBPUSD','USDJPY','USDCAD']);
-    expect(filterMarkets('metals','').map((m) => m.id)).toEqual(['XAUUSD','XAGUSD']);
-    expect(filterMarkets('indices','').map((m) => m.id)).toEqual(['US30','GER40']);
-    expect(filterMarkets('all','gold').map((m) => m.id)).toEqual(['XAUTUSD','XAUUSD']);
-    expect(filterMarkets('all','btc/usd').map((m) => m.id)).toEqual(['BTCUSD']);
-    expect(filterMarkets('crypto','eur')).toEqual([]);
+  it('filters the three-symbol search by typed text', () => {
+    expect(filterMarkets('')).toHaveLength(3);
+    expect(filterMarkets('gold').map((market) => market.id)).toEqual(['XAUTUSD']);
+    expect(filterMarkets('btc/usd').map((market) => market.id)).toEqual(['BTCUSD']);
+    expect(filterMarkets('eur')).toEqual([]);
   });
   it('reads Binance prices as numbers and rejects malformed rows', () => {
     expect(parseBinanceTickers([{ symbol:'XAUTUSDT', lastPrice:'3624.59', priceChange:'3.70', priceChangePercent:'0.102' },{ symbol:'BTCUSDT', lastPrice:'0', priceChange:'1', priceChangePercent:'1' },{ symbol:'DOGEUSDT', lastPrice:'1', priceChange:'1', priceChangePercent:'1' }]))
@@ -32,9 +28,9 @@ describe('live market rules', () => {
     expect(chartConfig('BTCUSD','1m','candlestick').style).toBe('1');
     expect(chartConfig('BTCUSD','1m','line').style).toBe('2');
   });
-  it('requests one volume pane for every market and both styles', () => {
+  it('keeps Volume removed for every market and both styles', () => {
     for (const market of TRADE_MARKETS) for (const style of ['line','candlestick'] as const) {
-      expect(chartConfig(market.tv,'1D',style).studies).toEqual(['Volume@tv-basicstudies']);
+      expect(chartConfig(market.tv,'1D',style).studies).toEqual([]);
       expect(chartConfig(market.tv,'1D',style).hide_volume).toBe(true);
     }
   });

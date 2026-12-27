@@ -1,192 +1,212 @@
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { useRef, useState } from "react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { ArrowDownRight, ArrowUpRight, Minus, Plus } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { Dialog, DialogClose, DialogDescription, DialogPortal, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import type { TradeMarket } from '@/lib/trading-chart';
+import { useBinanceLiveQuotes } from '@/lib/use-binance-live-quotes';
 import {
-  Dialog,
-  DialogTrigger,
-  DialogClose,
-  DialogTitle,
-  DialogDescription,
-  DialogPortal,
-} from "@/components/ui/dialog";
+  AVAILABLE_BALANCE,
+  DEFAULT_DURATION,
+  FEE,
+  MAX_AMOUNT,
+  MIN_AMOUNT,
+  ORDER_DURATIONS,
+  clampAmount,
+  formatAmount,
+  formatChange,
+  formatClock,
+  formatPrice,
+  profit,
+  rateFor,
+  secondsLeft,
+  type OrderSide,
+} from '@/lib/trade-order';
 
-export interface GoldOrderSelection {
-  symbol: "XAUTUSDT";
-  side: "buy" | "sell";
-  seconds: number;
-  quantity: number;
+type OrderStage = 'setup' | 'trading' | 'result';
+interface TetherGoldOrderProps { market: TradeMarket }
+interface Figure { label: string; value: string }
+
+function TetherGoldIcon() {
+  return (
+    <svg viewBox="0 0 64 64" className="gt-asset-icon" aria-hidden="true">
+      <path d="M17 9h30l15 17-30 31L2 26z" fill="currentColor" />
+      <path d="M21 19h22v6h-8v4.2c6.2.4 10.5 1.6 10.5 3.1s-4.3 2.7-10.5 3.1V47h-6V35.4c-6.2-.4-10.5-1.6-10.5-3.1s4.3-2.7 10.5-3.1V25h-8z" fill="var(--gt-ink)" />
+    </svg>
+  );
 }
 
-interface TetherGoldOrderProps {
-  onContinue?: (selection: GoldOrderSelection) => void;
+function TradeFigures({ figures }: { figures: readonly Figure[] }) {
+  return (
+    <dl className="gt-figures">
+      {figures.map((figure) => (
+        <div key={figure.label} className="gt-figure">
+          <dt>{figure.label}</dt>
+          <dd>{figure.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
-/** Mount inside a sized, positioned container. The host handles real orders. */
-export function TetherGoldOrder({ onContinue }: TetherGoldOrderProps) {
+/** The supplied golden-trade-countdown window, hosted in the existing Buy/Sell dialog. */
+export function TetherGoldOrder({ market }: TetherGoldOrderProps) {
   const [open, setOpen] = useState(false);
-  const [side, setSide] = useState<"buy" | "sell">("buy");
-  const [seconds, setSeconds] = useState<number | null>(null);
-  const [quantity, setQuantity] = useState(1);
-  const [feedback, setFeedback] = useState("");
+  const [side, setSide] = useState<OrderSide>('buy');
+  const [stage, setStage] = useState<OrderStage>('setup');
+  const [seconds, setSeconds] = useState<number>(DEFAULT_DURATION);
+  const [amountText, setAmountText] = useState(String(MIN_AMOUNT));
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [openPrice, setOpenPrice] = useState<number | null>(null);
+  const [remaining, setRemaining] = useState(DEFAULT_DURATION);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const quotes = useBinanceLiveQuotes(open);
+  const quote = quotes[market.id];
+  const amount = clampAmount(amountText === '' ? undefined : Number(amountText));
+  const assetTitle = market.id === 'XAUTUSD' ? 'Tether Gold' : market.label;
+  const assetSymbol = market.tv.split(':')[1] ?? market.id;
+  const price = formatPrice(quote?.price);
+  const change = formatChange(quote?.change);
 
-  function continueOrder() {
-    if (seconds === null) {
-      setFeedback("Please select a time to continue.");
-      return;
-    }
-    if (onContinue) {
-      onContinue({ symbol: "XAUTUSDT", side, seconds, quantity });
-    } else {
-      setFeedback(`Demo ${side}: ${seconds} s · Quantity ${quantity}. No order placed.`);
-    }
+  useEffect(() => {
+    if (stage !== 'trading' || startedAt === null) return;
+    const tick = () => {
+      const left = secondsLeft(startedAt, Date.now(), seconds);
+      setRemaining(left);
+      if (left <= 0) setStage('result');
+    };
+    const id = window.setInterval(tick, 250);
+    tick();
+    return () => window.clearInterval(id);
+  }, [stage, startedAt, seconds]);
+
+  function reset() {
+    setStage('setup');
+    setSeconds(DEFAULT_DURATION);
+    setAmountText(String(MIN_AMOUNT));
+    setStartedAt(null);
+    setOpenPrice(null);
+    setRemaining(DEFAULT_DURATION);
   }
 
+  function changeOpen(next: boolean) {
+    setOpen(next);
+    if (!next) reset();
+  }
+
+  function startOrder() {
+    if (!quote) return;
+    setOpenPrice(quote.price);
+    setStartedAt(Date.now());
+    setRemaining(seconds);
+    setStage('trading');
+  }
+
+  const figures: Figure[] = [
+    { label: 'Amount', value: `$ ${amount.toFixed(2)}` },
+    { label: 'Open Price', value: formatPrice(openPrice) },
+    { label: 'Fee', value: `$ ${formatAmount(FEE)}` },
+    { label: 'Expected', value: `+ $${formatAmount(profit(amount, rateFor(seconds), FEE))}` },
+    { label: 'Current price', value: quote ? `$${formatPrice(quote.price)}` : '—' },
+    { label: 'Type', value: side === 'buy' ? 'Buy' : 'Sell' },
+  ];
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        setFeedback("");
-      }}
-    >
+    <Dialog open={open} onOpenChange={changeOpen}>
       <div className="trade-actions">
         <DialogTrigger asChild>
-          <button
-            type="button"
-            className="trade-action trade-buy"
-            onClick={(event) => {
-              triggerRef.current = event.currentTarget;
-              setSide("buy");
-            }}
-          >
+          <button type="button" className="trade-action trade-buy" onClick={(event) => { triggerRef.current = event.currentTarget; setSide('buy'); reset(); }}>
             <ArrowUpRight aria-hidden="true" />
             Buy
           </button>
         </DialogTrigger>
         <DialogTrigger asChild>
-          <button
-            type="button"
-            className="trade-action trade-sell"
-            onClick={(event) => {
-              triggerRef.current = event.currentTarget;
-              setSide("sell");
-            }}
-          >
+          <button type="button" className="trade-action trade-sell" onClick={(event) => { triggerRef.current = event.currentTarget; setSide('sell'); reset(); }}>
             <ArrowDownRight aria-hidden="true" />
             Sell
           </button>
         </DialogTrigger>
       </div>
       <DialogPortal>
-        <DialogPrimitive.Overlay className="go-theme go-market-shade" />
-        <div className="go-theme go-host">
+        <DialogPrimitive.Overlay className="gt-theme gt-shade" />
+        <div className="gt-theme gt-host">
           <DialogPrimitive.Content
-            className="go-trade-sheet"
-            onCloseAutoFocus={(event) => {
-              event.preventDefault();
-              triggerRef.current?.focus();
-            }}
+            className="gt-sheet"
+            onOpenAutoFocus={(event) => event.preventDefault()}
+            onCloseAutoFocus={(event) => { event.preventDefault(); triggerRef.current?.focus(); }}
           >
             <DialogClose asChild>
-              <button type="button" className="go-sheet-grip" aria-label="Close order">
-                <span />
-              </button>
+              <button type="button" className="gt-grip" aria-label="Close window"><span /></button>
             </DialogClose>
-            <header className="go-asset-header">
-              <svg
-                className="go-gold-logo"
-                viewBox="0 0 94 80"
-                role="img"
-                aria-label="Tether Gold logo"
-              >
-                <path fill="currentColor" d="M18 2h58l18 30-47 46L0 32z" />
-                <path
-                  className="go-logo-ink"
-                  d="M27 14h40v8H51v9c13 .4 22 3.5 22 7.5S61.4 46 47 46 21 42.7 21 38.5 30 31.4 43 31v-9H27zM43 33c-10.8.4-18 2.5-18 5s9.8 4.5 22 4.5S69 40.5 69 38s-7.2-4.6-18-5v7h-8zm0 14h8v22h-8z"
-                />
-              </svg>
-              <div className="go-asset-name">
-                <DialogTitle asChild>
-                  <h2>Tether Gold</h2>
-                </DialogTitle>
-                <DialogDescription asChild>
-                  <p>XAUTUSDT</p>
-                </DialogDescription>
+            <header className="gt-asset-header">
+              <TetherGoldIcon />
+              <div className="gt-asset-name">
+                <DialogTitle asChild><h2>{assetTitle}</h2></DialogTitle>
+                <DialogDescription asChild><p>{assetSymbol}</p></DialogDescription>
               </div>
-              <div className="go-asset-price">
-                <p>$2504.3306</p>
-                <span>
+              <div className="gt-asset-price">
+                <p>{quote ? `$${price}` : '—'}</p>
+                <span className={quote && quote.change < 0 ? 'gt-change-negative' : undefined}>
                   <i aria-hidden="true" />
-                  0.07%
+                  {change}
                 </span>
               </div>
             </header>
-            <div className="go-sheet-divider" />
-            <h3 className="go-time-title">Time</h3>
-            <div className="go-time-options" aria-label="Time options">
-              {[
-                { seconds: 60, rate: 15 },
-                { seconds: 120, rate: 20 },
-                { seconds: 180, rate: 25 },
-                { seconds: 300, rate: 30 },
-              ].map((option) => (
-                <button
-                  type="button"
-                  className="go-time-option"
-                  key={option.seconds}
-                  aria-pressed={seconds === option.seconds}
-                  onClick={() => {
-                    setSeconds(option.seconds);
-                    setFeedback("");
-                  }}
-                >
-                  <strong>{option.seconds} s</strong>
-                  <span>Ror:{option.rate}%</span>
-                </button>
-              ))}
-            </div>
-            <div className="go-fee-row">
-              <span>Transaction Fees:</span>
-              <span>$ 0.00</span>
-            </div>
-            <div className="go-quantity-control">
-              <button
-                type="button"
-                aria-label="Decrease quantity"
-                disabled={quantity === 1}
-                onClick={() => {
-                  setQuantity((value) => Math.max(1, value - 1));
-                  setFeedback("");
-                }}
-              >
-                −
-              </button>
-              <output aria-label="Quantity" aria-live="polite">
-                {quantity}
-              </output>
-              <button
-                type="button"
-                aria-label="Increase quantity"
-                onClick={() => {
-                  setQuantity((value) => value + 1);
-                  setFeedback("");
-                }}
-              >
-                +
-              </button>
-            </div>
-            <div className="go-available-row">
-              <span>Available Balance:</span>
-              <span>0.00 USDT</span>
-            </div>
-            <button type="button" className="go-continue-button" onClick={continueOrder}>
-              Continue
-            </button>
-            {feedback && (
-              <p className="go-order-feedback" role="status" aria-label="Order response">
-                {feedback}
-              </p>
+            <div className="gt-divider" />
+            <h3 className="gt-time-title">Time</h3>
+            {stage === 'setup' && (
+              <>
+                <div role="radiogroup" aria-label="Time" className="gt-time-options">
+                  {ORDER_DURATIONS.map((option) => (
+                    <button
+                      key={option.seconds}
+                      type="button"
+                      role="radio"
+                      aria-checked={seconds === option.seconds}
+                      onClick={() => setSeconds(option.seconds)}
+                      className="gt-time-option"
+                    >
+                      <strong>{option.seconds} s</strong>
+                      <span>Ror:{Math.round(option.rate * 100)}%</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="gt-fee-row"><span>Transaction Fees:</span><span>$ {FEE.toFixed(2)}</span></div>
+                <div className="gt-amount-control">
+                  <button type="button" aria-label="Decrease amount" disabled={amount <= MIN_AMOUNT} onClick={() => setAmountText(String(clampAmount(amount - 1)))} className="gt-step"><Minus aria-hidden="true" /></button>
+                  <input
+                    aria-label="Amount"
+                    inputMode="numeric"
+                    value={amountText}
+                    onChange={(event) => setAmountText(event.target.value.replace(/\D/g, '').slice(0, 7))}
+                    onBlur={() => setAmountText(String(amount))}
+                  />
+                  <button type="button" aria-label="Increase amount" disabled={amount >= MAX_AMOUNT} onClick={() => setAmountText(String(clampAmount(amount + 1)))} className="gt-step"><Plus aria-hidden="true" /></button>
+                </div>
+                <div className="gt-available-row"><span>Available Balance:</span><span>{AVAILABLE_BALANCE.toFixed(2)} USDT</span></div>
+                <button type="button" className="gt-continue" onClick={startOrder} disabled={!quote}>Continue</button>
+              </>
+            )}
+            {stage === 'trading' && (
+              <>
+                <div className="gt-timer-panel">
+                  <div className="gt-timer-top">
+                    <p role="timer" aria-label="Time remaining" className="gt-timer">{formatClock(remaining)}</p>
+                    <p className="gt-total">{seconds} s</p>
+                  </div>
+                  <div role="progressbar" aria-label="Trade progress" aria-valuemin={0} aria-valuemax={seconds} aria-valuenow={seconds - remaining} className="gt-progress">
+                    <div className="gt-progress-fill" style={{ width: `${seconds > 0 ? (remaining / seconds) * 100 : 0}%` }} />
+                  </div>
+                </div>
+                <TradeFigures figures={figures} />
+                <button type="button" disabled className="gt-continue gt-trading-button">Trading…</button>
+              </>
+            )}
+            {stage === 'result' && (
+              <>
+                <div className="gt-profit-panel"><p aria-label="Profit" className="gt-profit">+${formatAmount(profit(amount, rateFor(seconds), FEE))}</p></div>
+                <TradeFigures figures={figures} />
+                <button type="button" className="gt-continue" onClick={() => changeOpen(false)}>Continue</button>
+              </>
             )}
           </DialogPrimitive.Content>
         </div>

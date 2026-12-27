@@ -1,89 +1,78 @@
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { TetherGoldOrder } from "@/components/tether-gold-order";
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { TetherGoldOrder } from '@/components/tether-gold-order';
+import { TRADE_MARKETS } from '@/lib/trading-chart';
 
-afterEach(cleanup);
+const mocks = vi.hoisted(() => ({ quotes: {} as Record<string, { price: number; change: number; changeAmount: number }> }));
+vi.mock('@/lib/use-binance-live-quotes', () => ({ useBinanceLiveQuotes: () => mocks.quotes }));
 
-function openOrder() {
-  fireEvent.click(screen.getByRole("button", { name: "Buy" }));
+beforeEach(() => {
+  mocks.quotes = {
+    XAUTUSD: { price: 3626.31, change: 0.05, changeAmount: 1.81 },
+    BTCUSD: { price: 49415.99, change: -0.63, changeAmount: -313.2 },
+    ETHUSD: { price: 1581.96, change: 0.01, changeAmount: 0.16 },
+  };
+});
+afterEach(() => { cleanup(); vi.useRealTimers(); });
+
+function renderOrder() {
+  render(<TetherGoldOrder market={TRADE_MARKETS[0]!} />);
+}
+function openOrder(side: 'Buy' | 'Sell' = 'Buy') {
+  fireEvent.click(screen.getByRole('button', { name: side }));
 }
 
-describe("Tether Gold UI responses", () => {
-  it("starts closed and opens only when the trigger is pressed", () => {
-    render(<TetherGoldOrder />);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+describe('golden countdown order window', () => {
+  it('opens the supplied setup window from Buy', () => {
+    renderOrder();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     openOrder();
-    expect(screen.getByRole("dialog", { name: "Tether Gold" })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Tether Gold' })).toBeInTheDocument();
+    expect(screen.getByText('XAUTUSDT')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled();
   });
-
-  it("selects exactly one duration", () => {
-    render(<TetherGoldOrder />);
+  it('offers five times with 120 seconds selected by default', () => {
+    renderOrder();
     openOrder();
-    fireEvent.click(screen.getByRole("button", { name: "60 s Ror:15%" }));
-    fireEvent.click(screen.getByRole("button", { name: "120 s Ror:20%" }));
-    expect(screen.getByRole("button", { name: "60 s Ror:15%" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
-    expect(screen.getByRole("button", { name: "120 s Ror:20%" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(screen.getAllByRole('radio')).toHaveLength(5);
+    expect(screen.getByRole('radio', { name: '120 s Ror:20%' })).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(screen.getByRole('radio', { name: '600 s Ror:40%' }));
+    expect(screen.getByRole('radio', { name: '120 s Ror:20%' })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByRole('radio', { name: '600 s Ror:40%' })).toHaveAttribute('aria-checked', 'true');
   });
-
-  it("adjusts quantity without allowing less than one", () => {
-    render(<TetherGoldOrder />);
+  it('accepts an amount and adjusts it with the step buttons', () => {
+    renderOrder();
     openOrder();
-    expect(screen.getByRole("button", { name: "Decrease quantity" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Increase quantity" }));
-    expect(screen.getByLabelText("Quantity")).toHaveTextContent("2");
-    fireEvent.click(screen.getByRole("button", { name: "Decrease quantity" }));
-    expect(screen.getByLabelText("Quantity")).toHaveTextContent("1");
-    expect(screen.getByRole("button", { name: "Decrease quantity" })).toBeDisabled();
+    const input = screen.getByRole('textbox', { name: 'Amount' });
+    fireEvent.change(input, { target: { value: '25' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Increase amount' }));
+    expect(input).toHaveValue('26');
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease amount' }));
+    expect(input).toHaveValue('25');
   });
-
-  it("requires a duration before sending the selection to a host platform", () => {
-    const onContinue = vi.fn();
-    render(<TetherGoldOrder onContinue={onContinue} />);
+  it('captures the Binance open price and shows Buy during the countdown', () => {
+    renderOrder();
     openOrder();
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(onContinue).not.toHaveBeenCalled();
-    expect(screen.getByRole("status", { name: "Order response" })).toHaveTextContent(
-      "Please select a time",
-    );
-    fireEvent.click(screen.getByRole("button", { name: "180 s Ror:25%" }));
-    fireEvent.click(screen.getByRole("button", { name: "Increase quantity" }));
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(onContinue).toHaveBeenCalledWith({
-      symbol: "XAUTUSDT",
-      side: "buy",
-      seconds: 180,
-      quantity: 2,
-    });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByRole('timer', { name: 'Time remaining' })).toHaveTextContent('02:00');
+    expect(screen.getByText('Open Price').parentElement).toHaveTextContent('3626.31');
+    expect(screen.getByText('Current price').parentElement).toHaveTextContent('$3626.31');
+    expect(screen.getByText('Type').parentElement).toHaveTextContent('Buy');
   });
-
-  it("clearly identifies the unconnected Continue response as a demo", () => {
-    render(<TetherGoldOrder />);
+  it('shows the supplied result stage when the countdown finishes', () => {
+    vi.useFakeTimers();
+    renderOrder();
     openOrder();
-    fireEvent.click(screen.getByRole("button", { name: "300 s Ror:30%" }));
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByRole("status", { name: "Order response" })).toHaveTextContent(
-      "Demo buy: 300 s · Quantity 1. No order placed.",
-    );
+    fireEvent.click(screen.getByRole('radio', { name: '60 s Ror:15%' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    act(() => { vi.advanceTimersByTime(61_000); });
+    expect(screen.getByLabelText('Profit')).toHaveTextContent('+$0.15');
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled();
   });
-
-  it("opens from Sell and passes the sell side to the host", () => {
-    const onContinue = vi.fn();
-    render(<TetherGoldOrder onContinue={onContinue} />);
-    fireEvent.click(screen.getByRole("button", { name: "Sell" }));
-    expect(screen.getByRole("dialog", { name: "Tether Gold" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "60 s Ror:15%" }));
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(onContinue).toHaveBeenCalledWith({
-      symbol: "XAUTUSDT",
-      side: "sell",
-      seconds: 60,
-      quantity: 1,
-    });
+  it('opens Sell and preserves Sell as the order type', () => {
+    renderOrder();
+    openOrder('Sell');
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByText('Type').parentElement).toHaveTextContent('Sell');
   });
 });
