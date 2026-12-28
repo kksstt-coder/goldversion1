@@ -27,3 +27,5 @@
 - [ ] Home/Market: replace sample prices with available live quotes; unsupported markets need a licensed data provider.
 - [ ] Import Notifications page and original wallpaper; connect header bell and verify empty list/settings.
 - [ ] Keep Notifications empty until real notices exist; do not display repository samples.
+
+- [x] Priority Trade: no preselected duration, English validation toasts and duration limits; prevent countdown dismissal; remove amount outline; verify phone/keyboard fit and previous Trade/live stream checks.

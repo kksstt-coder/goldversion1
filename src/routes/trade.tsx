@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useBlocker } from "@tanstack/react-router";
 import { useState } from "react";
 import { Wallet, CandlestickChart, ChartLine } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -27,6 +27,8 @@ function TradePage() {
   const [interval, setInterval] = useState<keyof typeof INTERVALS>("4h");
   const [marketId, setMarketId] = useState("XAUTUSD");
   const [chartStyle, setChartStyle] = useState<ChartStyle>("candlestick");
+  const [trading, setTrading] = useState(false);
+  useBlocker({ shouldBlockFn: () => trading, enableBeforeUnload: trading });
   const market = TRADE_MARKETS.find((m) => m.id === marketId) ?? TRADE_MARKETS[0]!;
   return (
     <AppShell compact>
@@ -62,7 +64,7 @@ function TradePage() {
           </div>
         </div>
         <TradingViewChart symbol={market.tv} interval={interval} style={chartStyle} />
-        <TetherGoldOrder market={market} />
+        <TetherGoldOrder market={market} onTradingChange={setTrading} />
       </div>
     </AppShell>
   );

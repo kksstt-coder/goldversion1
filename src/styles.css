@@ -1177,11 +1177,12 @@ color:var(--foreground);
   color: var(--gt-foreground);
 }
 .gt-shade { position: fixed; inset: 0; z-index: 1100; background: oklch(0.1 0.025 265 / 74%); backdrop-filter: blur(4px); }
-.gt-host { position: fixed; inset: auto 0 0; margin: auto; width: min(100%, 480px); height: min(100svh, 947px); container-type: inline-size; pointer-events: none; z-index: 1101; }
-.gt-sheet { position: absolute; inset-inline: 0; bottom: 0; max-height: 94%; overflow-y: auto; pointer-events: auto; padding: 22px 24px; border-top: 1px solid var(--gt-line); border-radius: 30px 30px 0 0; background: linear-gradient(180deg, var(--gt-sheet-top), var(--gt-sheet) 46px); outline: 0; }
+.gt-host { position: fixed; inset: var(--gt-viewport-top, 0px) 0 auto; margin: auto; width: min(100%, 480px); height: var(--gt-viewport-height, 100dvh); container-type: size; pointer-events: none; z-index: 1101; }
+.gt-sheet { position: absolute; inset-inline: 0; bottom: 0; max-height: calc(100% - 12px); overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; padding: 22px 24px max(22px, env(safe-area-inset-bottom)); border-top: 1px solid var(--gt-line); border-radius: 30px 30px 0 0; background: linear-gradient(180deg, var(--gt-sheet-top), var(--gt-sheet) 46px); outline: 0; }
 .gt-sheet button { font: inherit; cursor: pointer; }
 .gt-sheet button:disabled { cursor: default; }
-.gt-sheet button:focus-visible, .gt-sheet input:focus-visible { outline: 2px solid var(--gt-gold); outline-offset: 3px; }
+.gt-sheet button:focus-visible { outline: 2px solid var(--gt-gold); outline-offset: 3px; }
+.gt-sheet input:focus-visible { outline: none; box-shadow: none; }
 .gt-grip { display: block; width: 104px; height: 24px; margin: -12px auto 0; padding: 10px 0; border: 0; background: transparent; }
 .gt-grip span { display: block; width: 104px; height: 4px; border-radius: 999px; background: var(--gt-handle); }
 .gt-asset-header { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 16px; align-items: center; margin-top: 16px; }
@@ -1239,5 +1240,17 @@ color:var(--foreground);
 @media (prefers-reduced-motion: reduce) {
   .gt-sheet[data-state="open"] { animation: none; }
   .gt-progress-fill { transition: none; }
+}
+@container (max-height: 500px) {
+  .gt-sheet { padding-top: 14px; padding-bottom: 12px; }
+  .gt-asset-header { margin-top: 4px; }
+  .gt-time-title { margin-block: 8px; }
+  .gt-time-option { height: 62px; }
+  .gt-time-option span { margin-top: 6px; }
+  .gt-fee-row, .gt-available-row, .gt-amount-control, .gt-continue { margin-top: 8px; }
+  .gt-amount-control { height: 48px; }
+  .gt-continue { height: 46px; }
+  .gt-timer-panel, .gt-profit-panel { margin-top: 10px; }
+  .gt-figures { margin-top: 10px; padding-block: 12px; gap: 12px 8px; }
 }
 .trade-quote { pointer-events: none; }

@@ -1,12 +1,12 @@
 import { ArrowDownRight, ArrowUpRight, Minus, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { toast } from 'sonner';
 import { Dialog, DialogClose, DialogDescription, DialogPortal, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import type { TradeMarket } from '@/lib/trading-chart';
 import { useBinanceLiveQuotes } from '@/lib/use-binance-live-quotes';
 import {
   AVAILABLE_BALANCE,
-  DEFAULT_DURATION,
   FEE,
   MAX_AMOUNT,
   MIN_AMOUNT,
@@ -19,11 +19,12 @@ import {
   profit,
   rateFor,
   secondsLeft,
+  validateOrder,
   type OrderSide,
 } from '@/lib/trade-order';
 
 type OrderStage = 'setup' | 'trading' | 'result';
-interface TetherGoldOrderProps { market: TradeMarket }
+interface TetherGoldOrderProps { market: TradeMarket; onTradingChange?: (trading: boolean) => void }
 interface Figure { label: string; value: string }
 
 function TetherGoldIcon() {
@@ -49,15 +50,17 @@ function TradeFigures({ figures }: { figures: readonly Figure[] }) {
 }
 
 /** The supplied golden-trade-countdown window, hosted in the existing Buy/Sell dialog. */
-export function TetherGoldOrder({ market }: TetherGoldOrderProps) {
+export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProps) {
   const [open, setOpen] = useState(false);
   const [side, setSide] = useState<OrderSide>('buy');
   const [stage, setStage] = useState<OrderStage>('setup');
-  const [seconds, setSeconds] = useState<number>(DEFAULT_DURATION);
+  const [selectedSeconds, setSeconds] = useState<number | null>(null);
+  const seconds = selectedSeconds ?? 0;
   const [amountText, setAmountText] = useState(String(MIN_AMOUNT));
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [openPrice, setOpenPrice] = useState<number | null>(null);
-  const [remaining, setRemaining] = useState(DEFAULT_DURATION);
+  const [remaining, setRemaining] = useState(0);
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const quotes = useBinanceLiveQuotes(open);
   const quote = quotes[market.id];
@@ -66,6 +69,29 @@ export function TetherGoldOrder({ market }: TetherGoldOrderProps) {
   const assetSymbol = market.tv.split(':')[1] ?? market.id;
   const price = formatPrice(quote?.price);
   const change = formatChange(quote?.change);
+
+  useEffect(() => {
+    onTradingChange?.(stage === 'trading');
+    return () => onTradingChange?.(false);
+  }, [stage, onTradingChange]);
+
+  useEffect(() => {
+    if (!open) return;
+    const viewport = window.visualViewport;
+    const fit = () => {
+      hostRef.current?.style.setProperty('--gt-viewport-height', `${viewport?.height ?? window.innerHeight}px`);
+      hostRef.current?.style.setProperty('--gt-viewport-top', `${viewport?.offsetTop ?? 0}px`);
+    };
+    fit();
+    viewport?.addEventListener('resize', fit);
+    viewport?.addEventListener('scroll', fit);
+    window.addEventListener('resize', fit);
+    return () => {
+      viewport?.removeEventListener('resize', fit);
+      viewport?.removeEventListener('scroll', fit);
+      window.removeEventListener('resize', fit);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (stage !== 'trading' || startedAt === null) return;
@@ -81,19 +107,22 @@ export function TetherGoldOrder({ market }: TetherGoldOrderProps) {
 
   function reset() {
     setStage('setup');
-    setSeconds(DEFAULT_DURATION);
+    setSeconds(null);
     setAmountText(String(MIN_AMOUNT));
     setStartedAt(null);
     setOpenPrice(null);
-    setRemaining(DEFAULT_DURATION);
+    setRemaining(0);
   }
 
   function changeOpen(next: boolean) {
+    if (!next && stage === 'trading') return;
     setOpen(next);
     if (!next) reset();
   }
 
   function startOrder() {
+    const error = validateOrder(selectedSeconds, Number(amountText));
+    if (error) { toast.error(error, { duration: 2500 }); return; }
     if (!quote) return;
     setOpenPrice(quote.price);
     setStartedAt(Date.now());
@@ -128,14 +157,16 @@ export function TetherGoldOrder({ market }: TetherGoldOrderProps) {
       </div>
       <DialogPortal>
         <DialogPrimitive.Overlay className="gt-theme gt-shade" />
-        <div className="gt-theme gt-host">
+        <div ref={hostRef} className="gt-theme gt-host">
           <DialogPrimitive.Content
             className="gt-sheet"
             onOpenAutoFocus={(event) => event.preventDefault()}
             onCloseAutoFocus={(event) => { event.preventDefault(); triggerRef.current?.focus(); }}
+            onEscapeKeyDown={(event) => { if (stage === 'trading') event.preventDefault(); }}
+            onInteractOutside={(event) => { if (stage === 'trading') event.preventDefault(); }}
           >
             <DialogClose asChild>
-              <button type="button" className="gt-grip" aria-label="Close window"><span /></button>
+              <button type="button" className="gt-grip" aria-label="Close window" disabled={stage === 'trading'}><span /></button>
             </DialogClose>
             <header className="gt-asset-header">
               <TetherGoldIcon />
@@ -177,8 +208,7 @@ export function TetherGoldOrder({ market }: TetherGoldOrderProps) {
                     aria-label="Amount"
                     inputMode="numeric"
                     value={amountText}
-                    onChange={(event) => setAmountText(event.target.value.replace(/\D/g, '').slice(0, 7))}
-                    onBlur={() => setAmountText(String(amount))}
+                    onChange={(event) => setAmountText(event.target.value.replace(/\D/g, ''))}
                   />
                   <button type="button" aria-label="Increase amount" disabled={amount >= MAX_AMOUNT} onClick={() => setAmountText(String(clampAmount(amount + 1)))} className="gt-step"><Plus aria-hidden="true" /></button>
                 </div>

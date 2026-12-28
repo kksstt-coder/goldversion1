@@ -1,16 +1,25 @@
 export const ORDER_DURATIONS = [
-  { seconds: 60, rate: 0.15 },
-  { seconds: 120, rate: 0.2 },
-  { seconds: 180, rate: 0.25 },
-  { seconds: 300, rate: 0.3 },
-  { seconds: 600, rate: 0.4 },
+  { seconds: 60, rate: 0.15, min: 100, max: 3_000 },
+  { seconds: 120, rate: 0.2, min: 3_000, max: 20_000 },
+  { seconds: 180, rate: 0.25, min: 20_000, max: 50_000 },
+  { seconds: 300, rate: 0.3, min: 50_000, max: 100_000 },
+  { seconds: 600, rate: 0.4, min: 100_000, max: Infinity },
 ] as const;
 export const DEFAULT_DURATION = 120;
 export const MIN_AMOUNT = 1;
-export const MAX_AMOUNT = 9_999_999;
+export const MAX_AMOUNT = Number.MAX_SAFE_INTEGER;
 export const FEE = 0;
 export const AVAILABLE_BALANCE = 0;
 export type OrderSide = 'buy' | 'sell';
+
+export function validateOrder(seconds: number | null, amount: number): string | null {
+  const option = ORDER_DURATIONS.find((item) => item.seconds === seconds);
+  if (!option) return 'Please select a trade duration.';
+  if (!Number.isFinite(amount) || amount < option.min) return `Minimum amount for ${seconds}s is $${option.min.toLocaleString('en-US')}.`;
+  if (amount > option.max) return `Maximum amount for ${seconds}s is $${option.max.toLocaleString('en-US')}.`;
+  if (!Number.isSafeInteger(amount)) return 'Please enter a valid whole-dollar amount.';
+  return null;
+}
 
 export function rateFor(seconds: number): number {
   return ORDER_DURATIONS.find((option) => option.seconds === seconds)?.rate ?? 0;
