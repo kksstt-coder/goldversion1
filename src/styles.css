@@ -1177,7 +1177,8 @@ color:var(--foreground);
   color: var(--gt-foreground);
 }
 .gt-shade { position: fixed; inset: 0; z-index: 1100; background: oklch(0.1 0.025 265 / 74%); backdrop-filter: blur(4px); }
-.gt-host { position: fixed; inset: var(--gt-viewport-top, 0px) 0 auto; margin: auto; width: min(100%, 480px); height: var(--gt-viewport-height, 100dvh); container-type: size; pointer-events: none; z-index: 1101; }
+.gt-host { position: fixed; inset: 0; margin: auto; width: min(100%, 480px); height: var(--gt-layout-height, 100dvh); pointer-events: none; z-index: 1101; }
+.gt-viewport { position: absolute; inset-inline: 0; bottom: var(--gt-viewport-bottom, 0px); height: var(--gt-viewport-height, 100dvh); container-type: size; pointer-events: none; }
 .gt-sheet { position: absolute; inset-inline: 0; bottom: 0; max-height: calc(100% - 12px); overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; padding: 22px 24px max(22px, env(safe-area-inset-bottom)); border-top: 1px solid var(--gt-line); border-radius: 30px 30px 0 0; background: linear-gradient(180deg, var(--gt-sheet-top), var(--gt-sheet) 46px); outline: 0; }
 .gt-sheet button { font: inherit; cursor: pointer; }
 .gt-sheet button:disabled { cursor: default; }

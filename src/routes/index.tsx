@@ -7,20 +7,14 @@ import {
   ArrowDown,
   ArrowLeftRight,
   ArrowRight,
-  ArrowUp,
   BarChart3,
   CandlestickChart,
   Coins,
   CreditCard,
-  Download,
-  Eye,
   LayoutGrid,
-  Upload,
-  Wallet,
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import balanceBg from "@/assets/balance-card-bg.webp.asset.json";
 import welcomeBonus from "@/assets/welcome-bonus.webp.asset.json";
 import { AppShell } from "@/components/AppShell";
 import { NetworkWarning } from "@/components/ConnectedWallet";
@@ -84,43 +78,6 @@ function Index() {
         <h1 className="sr-only">Home</h1>
         <NetworkWarning />
         <HomeBanner />
-
-        <section aria-label="Total balance">
-          <div className="relative isolate aspect-[1200/287]">
-            <img src={balanceBg.url} alt="" width={1200} height={287} decoding="async" className="absolute inset-0 -z-10 size-full" />
-            <Wallet
-              className="absolute top-[43.5%] left-[11.9%] aspect-square h-auto w-[8%] -translate-x-1/2 -translate-y-1/2 text-primary"
-              aria-hidden="true"
-            />
-            <div className="absolute inset-y-0 left-[24%] flex flex-col justify-center">
-              <p className="flex items-center gap-1.5 text-[11px] leading-tight text-muted-foreground">
-                Total Balance
-                <Eye className="size-3.5" aria-hidden="true" />
-              </p>
-              <p className="text-[1.35rem] leading-tight font-extrabold tracking-tight">$12,580.75</p>
-              <p className="flex items-center gap-1 text-[11px] leading-tight font-semibold text-success">
-                <ArrowUp className="size-3" aria-hidden="true" />
-                +2.45% (24h)
-              </p>
-            </div>
-          </div>
-          <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-            <Link
-              to="/deposit"
-              className="flex h-12 items-center justify-center gap-2 rounded-full bg-gold-gradient text-sm font-bold text-primary-foreground shadow-gold transition-transform active:scale-[0.97]"
-            >
-              <Download className="size-[1.15rem]" aria-hidden="true" />
-              Deposit
-            </Link>
-            <Link
-              to="/withdraw"
-              className="flex h-12 items-center justify-center gap-2 rounded-full border border-primary/60 bg-panel-gradient text-sm font-bold transition-transform active:scale-[0.97]"
-            >
-              <Upload className="size-[1.15rem] text-primary" aria-hidden="true" />
-              Withdraw
-            </Link>
-          </div>
-        </section>
 
         <div className="grid grid-cols-5 gap-2">
           {QUICK.map(({ label, icon: Icon, to }) => {

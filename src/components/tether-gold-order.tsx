@@ -79,8 +79,13 @@ export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProp
     if (!open) return;
     const viewport = window.visualViewport;
     const fit = () => {
-      hostRef.current?.style.setProperty('--gt-viewport-height', `${viewport?.height ?? window.innerHeight}px`);
-      hostRef.current?.style.setProperty('--gt-viewport-top', `${viewport?.offsetTop ?? 0}px`);
+      const layoutHeight = window.innerHeight;
+      const visibleHeight = viewport?.height ?? layoutHeight;
+      const visibleTop = viewport?.offsetTop ?? 0;
+      const visibleBottom = Math.max(0, layoutHeight - visibleTop - visibleHeight);
+      hostRef.current?.style.setProperty('--gt-layout-height', `${layoutHeight}px`);
+      hostRef.current?.style.setProperty('--gt-viewport-height', `${visibleHeight}px`);
+      hostRef.current?.style.setProperty('--gt-viewport-bottom', `${visibleBottom}px`);
     };
     fit();
     viewport?.addEventListener('resize', fit);
@@ -158,6 +163,7 @@ export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProp
       <DialogPortal>
         <DialogPrimitive.Overlay className="gt-theme gt-shade" />
         <div ref={hostRef} className="gt-theme gt-host">
+          <div className="gt-viewport">
           <DialogPrimitive.Content
             className="gt-sheet"
             onOpenAutoFocus={(event) => event.preventDefault()}
@@ -239,6 +245,7 @@ export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProp
               </>
             )}
           </DialogPrimitive.Content>
+          </div>
         </div>
       </DialogPortal>
     </Dialog>

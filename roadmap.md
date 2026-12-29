@@ -29,3 +29,4 @@
 - [ ] Keep Notifications empty until real notices exist; do not display repository samples.
 
 - [x] Priority Trade: no preselected duration, English validation toasts and duration limits; prevent countdown dismissal; remove amount outline; verify phone/keyboard fit and previous Trade/live stream checks.
+- [x] Home/Profile/Trade: fitted supplied banners and Profile background, removed Home balance/Deposit/Withdraw controls, and kept the order window visible above the phone keyboard.

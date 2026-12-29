@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CalendarDays, Check, Coins, Copy, Crown, User, Wallet } from "lucide-react";
-import cardBg from "@/assets/profile-card-bg.webp.asset.json";
+import cardBg from "@/assets/profile-card-background.webp.asset.json";
 import { useWallet } from "@/lib/wallet-context";
 
 function shortAddress(address: string) {

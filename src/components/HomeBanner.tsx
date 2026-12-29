@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import anniversary from "@/assets/home-slide-anniversary.webp.asset.json";
-import crypto from "@/assets/home-slide-crypto.webp.asset.json";
-import gold from "@/assets/home-slide-gold.webp.asset.json";
+import anniversary from "@/assets/home-slide-13th.webp.asset.json";
+import crypto from "@/assets/home-slide-crypto-trading.webp.asset.json";
+import gold from "@/assets/home-slide-gold-trade.webp.asset.json";
 
 const SLIDES = [
-  { src: crypto.url, height: 351, alt: "Unlock the power of crypto trading. Trade, invest, earn more. Start trading." },
-  { src: gold.url, height: 376, alt: "Gold Trade. Trade gold, grow wealth. Start trading." },
-  { src: anniversary.url, height: 409, alt: "GoldVault Exchange 13th anniversary. 13 years of trust and excellence. Start trading." },
+  { src: anniversary.url, height: 458, alt: "GoldVault Exchange 13th anniversary. 13 years of trust and excellence. Start trading." },
+  { src: gold.url, height: 474, alt: "Gold Trade. Trade gold, grow wealth. Start trading." },
+  { src: crypto.url, height: 388, alt: "Unlock the power of crypto trading. Trade, invest, earn more. Start trading." },
 ];
 
 /** Swipeable promotional banners. Moves only when the visitor swipes or taps a dot. */
@@ -36,7 +36,7 @@ export function HomeBanner() {
             to="/trade"
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${SLIDES.length}: ${slide.alt}`}
-            className="flex aspect-[1200/385] w-full shrink-0 snap-center items-center"
+            className="flex aspect-[1200/474] w-full shrink-0 snap-center items-center"
           >
             <img
               src={slide.src}
