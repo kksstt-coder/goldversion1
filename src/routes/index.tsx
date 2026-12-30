@@ -5,13 +5,12 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowDown,
-  ArrowLeftRight,
   ArrowRight,
   BarChart3,
   CandlestickChart,
-  Coins,
-  CreditCard,
-  LayoutGrid,
+  ClipboardList,
+  Gift,
+  Wallet,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -39,12 +38,12 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const QUICK: { label: string; icon: LucideIcon; to?: "/trade" }[] = [
-  { label: "Trade", icon: CandlestickChart, to: "/trade" },
-  { label: "Convert", icon: ArrowLeftRight },
-  { label: "Buy Crypto", icon: CreditCard },
-  { label: "Earn", icon: Coins },
-  { label: "More", icon: LayoutGrid },
+// Look only: these buttons open nothing until the user asks for links.
+const QUICK: { label: string; icon: LucideIcon }[] = [
+  { label: "Market", icon: CandlestickChart },
+  { label: "Wallet", icon: Wallet },
+  { label: "Order", icon: ClipboardList },
+  { label: "Rewards", icon: Gift },
 ];
 
 const TABS = ["Popular", "Gainers", "Losers", "New Listing"] as const;
@@ -79,24 +78,13 @@ function Index() {
         <NetworkWarning />
         <HomeBanner />
 
-        <div className="grid grid-cols-5 gap-2">
-          {QUICK.map(({ label, icon: Icon, to }) => {
-            const body = (
-              <>
-                <Icon className="size-6 text-primary" aria-hidden="true" />
-                <span className="max-w-full truncate">{label}</span>
-              </>
-            );
-            return to ? (
-              <Link key={label} to={to} className={QUICK_CLASS}>
-                {body}
-              </Link>
-            ) : (
-              <button key={label} type="button" className={QUICK_CLASS}>
-                {body}
-              </button>
-            );
-          })}
+        <div className="grid grid-cols-4 gap-2">
+          {QUICK.map(({ label, icon: Icon }) => (
+            <button key={label} type="button" className={QUICK_CLASS}>
+              <Icon className="size-6 text-primary" aria-hidden="true" />
+              <span className="max-w-full truncate">{label}</span>
+            </button>
+          ))}
         </div>
 
         <section aria-labelledby="market-heading" className={PANEL}>

@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Dialog, DialogClose, DialogDescription, DialogPortal, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import type { TradeMarket } from '@/lib/trading-chart';
 import { useBinanceLiveQuotes } from '@/lib/use-binance-live-quotes';
+import { focusWithoutPan, useVisibleArea } from '@/lib/use-visible-area';
 import {
   AVAILABLE_BALANCE,
   FEE,
@@ -61,6 +62,7 @@ export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProp
   const [openPrice, setOpenPrice] = useState<number | null>(null);
   const [remaining, setRemaining] = useState(0);
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const touchY = useRef(0);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const quotes = useBinanceLiveQuotes(open);
   const quote = quotes[market.id];
@@ -75,28 +77,7 @@ export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProp
     return () => onTradingChange?.(false);
   }, [stage, onTradingChange]);
 
-  useEffect(() => {
-    if (!open) return;
-    const viewport = window.visualViewport;
-    const fit = () => {
-      const layoutHeight = window.innerHeight;
-      const visibleHeight = viewport?.height ?? layoutHeight;
-      const visibleTop = viewport?.offsetTop ?? 0;
-      const visibleBottom = Math.max(0, layoutHeight - visibleTop - visibleHeight);
-      hostRef.current?.style.setProperty('--gt-layout-height', `${layoutHeight}px`);
-      hostRef.current?.style.setProperty('--gt-viewport-height', `${visibleHeight}px`);
-      hostRef.current?.style.setProperty('--gt-viewport-bottom', `${visibleBottom}px`);
-    };
-    fit();
-    viewport?.addEventListener('resize', fit);
-    viewport?.addEventListener('scroll', fit);
-    window.addEventListener('resize', fit);
-    return () => {
-      viewport?.removeEventListener('resize', fit);
-      viewport?.removeEventListener('scroll', fit);
-      window.removeEventListener('resize', fit);
-    };
-  }, [open]);
+  useVisibleArea(hostRef, open);
 
   useEffect(() => {
     if (stage !== 'trading' || startedAt === null) return;
@@ -214,6 +195,14 @@ export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProp
                     aria-label="Amount"
                     inputMode="numeric"
                     value={amountText}
+                    onTouchStart={(event) => { touchY.current = event.touches[0]?.clientY ?? 0; }}
+                    onTouchEnd={(event) => {
+                      const input = event.currentTarget;
+                      const moved = Math.abs((event.changedTouches[0]?.clientY ?? 0) - touchY.current) > 8;
+                      if (moved || document.activeElement === input) return;
+                      event.preventDefault();
+                      focusWithoutPan(input);
+                    }}
                     onChange={(event) => setAmountText(event.target.value.replace(/\D/g, ''))}
                   />
                   <button type="button" aria-label="Increase amount" disabled={amount >= MAX_AMOUNT} onClick={() => setAmountText(String(clampAmount(amount + 1)))} className="gt-step"><Plus aria-hidden="true" /></button>

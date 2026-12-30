@@ -30,3 +30,5 @@
 
 - [x] Priority Trade: no preselected duration, English validation toasts and duration limits; prevent countdown dismissal; remove amount outline; verify phone/keyboard fit and previous Trade/live stream checks.
 - [x] Home/Profile/Trade: fitted supplied banners and Profile background, removed Home balance/Deposit/Withdraw controls, and kept the order window visible above the phone keyboard.
+- [x] Home four look-only quick buttons (Market, Wallet, Order, Rewards); Profile card artwork meets its edges; order window follows the visible area above the keyboard.
+- [ ] Confirm the Amount keyboard fit on a real iPhone in imToken (needs the user, after publishing).

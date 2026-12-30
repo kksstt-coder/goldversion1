@@ -26,7 +26,7 @@ export function ProfileCard() {
   return (
     <section
       aria-label="Account"
-      className="relative isolate flex aspect-[1080/529] flex-col justify-between overflow-hidden rounded-[3.2%/6.5%] bg-ink p-2.5 shadow-gold min-[390px]:p-3.5"
+      className="relative isolate flex aspect-[1080/529] flex-col justify-between overflow-hidden rounded-[5.5%/11.3%] bg-ink p-2.5 shadow-gold min-[390px]:p-3.5"
     >
       <img
         src={cardBg.url}
@@ -35,7 +35,8 @@ export function ProfileCard() {
         height={529}
         fetchPriority="high"
         decoding="async"
-        className="absolute inset-0 -z-10 size-full"
+        // The artwork has a thin clear margin; oversize it so its gold frame meets the card edge.
+        className="absolute -top-[1.1%] -left-[0.4%] -z-10 h-[102.2%] w-[100.85%] max-w-none"
       />
 
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3.5">
