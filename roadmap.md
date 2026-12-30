@@ -32,3 +32,4 @@
 - [x] Home/Profile/Trade: fitted supplied banners and Profile background, removed Home balance/Deposit/Withdraw controls, and kept the order window visible above the phone keyboard.
 - [x] Home four look-only quick buttons (Market, Wallet, Order, Rewards); Profile card artwork meets its edges; order window follows the visible area above the keyboard.
 - [ ] Confirm the Amount keyboard fit on a real iPhone in imToken (needs the user, after publishing).
+- [x] Profile list replaced by the KYC card and six look-only rows (no Log Out, no badge).
