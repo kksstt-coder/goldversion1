@@ -1,13 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { BarChart3, ChevronDown, ChevronRight, ChevronUp, ChevronsUpDown, Search, X } from "lucide-react";
+import { BarChart3, ChevronDown, ChevronUp, ChevronsUpDown, Search, X } from "lucide-react";
 import type { CSSProperties } from "react";
 
-import { quotePrice, type LiveQuote } from "@/lib/live-quotes";
+import { type LiveQuote } from "@/lib/live-quotes";
 import background from "@/assets/market-background.png.asset.json";
 import {
   CATEGORIES,
-  INSTRUMENTS,
-  MARKET_OVERVIEW,
+  quotedInstruments,
   formatChange,
   selectInstruments,
   type Category,
@@ -17,14 +16,11 @@ import {
 import { cn } from "@/lib/utils";
 
 import { CategoryIcon } from "./CategoryIcons";
-import { InstrumentIcon } from "./InstrumentIcon";
+import { CoinLogo } from "./CoinLogo";
 import { Sparkline } from "./Sparkline";
 
 const CATEGORY_LABELS: Record<Category, string> = {
   all: "All",
-  forex: "Forex",
-  metals: "Metals",
-  indices: "Indices",
   crypto: "Crypto",
 };
 
@@ -38,57 +34,55 @@ function nextSort(sort: SortDirection | undefined): SortDirection | undefined {
 
 function ChangeBadge({ change }: { change: number }) {
   const up = change >= 0;
+  const available = Number.isFinite(change);
   return (
     <span
       className={cn(
         "flex h-50 w-139 shrink-0 items-center justify-center gap-8 rounded-full fs-25 font-semibold text-foreground tabular-nums",
-        up ? "badge-up" : "badge-down",
+        !available ? "bg-secondary text-muted-foreground" : up ? "badge-up" : "badge-down",
       )}
     >
-      <svg viewBox="0 0 16 14" className={cn("h-14 w-16 fill-current", !up && "rotate-180")} aria-hidden="true">
+      {available && <svg viewBox="0 0 16 14" className={cn("h-14 w-16 fill-current", !up && "rotate-180")} aria-hidden="true">
         <path d="M8 0 16 14H0Z" />
-      </svg>
+      </svg>}
       {formatChange(change)}
     </span>
   );
 }
 
-function InstrumentRow({ item }: { item: Instrument }) {
+function InstrumentRow({ item, prices }: { item: Instrument; prices: readonly number[] }) {
   return (
-    <li title={Number.isFinite(item.change) ? "Bitfinex USD quote; refreshes every 15 seconds" : "Live quote unavailable; licensed data feed required"} className="glass-panel flex min-h-100 items-center rad-30 py-12 pr-14 pl-22">
-      <InstrumentIcon kind={item.icon} className={item.icon === "gold" || item.icon === "silver" || item.icon === "eth" ? "size-74 -mx-2" : "size-70"} />
-      <div className="ml-29 w-186 min-w-0 shrink-0">
-        <h2 className="fs-27 leading-[1.2] font-bold tracking-tight">{item.symbol}</h2>
-        <p className="mt-3 fs-20 leading-[1.18] tracking-tight text-muted-foreground">{item.name}</p>
+    <li data-testid="market-row" title="Binance USDT quote; streaming updates with polling fallback" className="glass-panel grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-12 rad-30 px-18 py-16">
+      <CoinLogo coin={item.coin} className="size-64" />
+      <div className="min-w-0">
+        <h2 className="truncate fs-27 leading-[1.2] font-bold">{item.coin}/USDT</h2>
+        <p className="mt-3 truncate fs-20 text-muted-foreground">{item.name}</p>
       </div>
-      <div className="ml-8">
-        <Sparkline seed={item.symbol} tone={item.tone} />
+      <div className="text-right">
+        <p className="fs-27 font-semibold tabular-nums">{item.price}</p>
+        <Sparkline prices={prices} change={item.change} className="ml-auto h-32 w-100" />
       </div>
-      <p className="min-w-0 flex-1 text-right fs-27 font-semibold tracking-tight whitespace-nowrap">
-        {item.price}
-      </p>
-      <div className="ml-26">
-        <ChangeBadge change={item.change} />
-      </div>
-      <ChevronRight className="ml-8 size-36 shrink-0 text-foreground" strokeWidth={2.6} aria-hidden="true" />
+      <ChangeBadge change={item.change} />
     </li>
   );
 }
 
 export function MarketScreen({
   quotes,
+  history,
   category,
   query,
   sort,
   onQueryChange,
 }: {
   quotes: Record<string, LiveQuote>;
+  history: Record<string, number[]>;
   category: Category;
   query: string;
   sort: SortDirection | undefined;
   onQueryChange: (value: string) => void;
 }) {
-  const instruments = INSTRUMENTS.map((item) => ({ ...item, price: quotePrice(item.symbol, quotes[item.symbol]), change: quotes[item.symbol]?.change ?? Number.NaN }));
+  const instruments = quotedInstruments(quotes);
   const rows = selectInstruments(instruments, { category, query, sort });
   const SortIcon = sort === "desc" ? ChevronDown : sort === "asc" ? ChevronUp : ChevronsUpDown;
 
@@ -170,7 +164,7 @@ export function MarketScreen({
           <section aria-label="Quotes" className="mt-31">
             <div className="header-panel flex h-71 items-center rad-20 pr-34 pl-26 fs-25 font-medium text-soft">
               <span className="flex-1">Symbol</span>
-              <span className="mr-143">Price</span>
+              <span className="mr-50">Price</span>
               <Link
                 to="/market"
                 search={(prev) => {
@@ -197,7 +191,7 @@ export function MarketScreen({
             {rows.length > 0 ? (
               <ul className="mt-4 flex flex-col gap-3">
                 {rows.map((item) => (
-                  <InstrumentRow key={item.symbol} item={item} />
+                  <InstrumentRow key={item.symbol} item={item} prices={[...(history[item.symbol] ?? []), ...(quotes[item.symbol] ? [quotes[item.symbol]!.price] : [])]} />
                 ))}
               </ul>
             ) : (
@@ -212,28 +206,12 @@ export function MarketScreen({
             )}
           </section>
 
-          <section aria-labelledby="overview-title" className="overview-panel mt-22 rad-38 px-24 pt-10 pb-8">
-            <div className="flex items-center">
-              <BarChart3 className="size-34 text-gold" strokeWidth={3.4} aria-hidden="true" />
-              <h2 id="overview-title" className="ml-10 flex-1 fs-26 font-semibold tracking-tight">
-                Market Overview
-              </h2>
-              <span className="flex items-center gap-6 fs-22 font-medium text-info">
-                More Details
-                <ChevronRight className="size-30" strokeWidth={2.6} aria-hidden="true" />
-              </span>
+          <section aria-labelledby="overview-title" className="overview-panel mt-22 rad-38 px-24 py-20">
+            <div className="flex items-center gap-10">
+              <BarChart3 className="size-34 text-gold" aria-hidden="true" />
+              <h2 id="overview-title" className="flex-1 fs-26 font-semibold">Market Overview</h2>
+              <span className="fs-24 text-primary">15 Crypto Coins</span>
             </div>
-            <dl className="mt-2 grid grid-cols-4 divide-x divide-border">
-              {MARKET_OVERVIEW.map((stat) => (
-                <div key={stat.label} className="flex flex-col items-center">
-                  <dt className="fs-20 leading-[1.3] text-muted-foreground">{stat.label}</dt>
-                  <dd className="flex flex-col items-center">
-                    <span className="fs-36 leading-[1.1] font-bold">{stat.count}</span>
-                    <span className="fs-20 leading-[1.3] text-muted-foreground">{stat.unit}</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
           </section>
         </main>
       </div>

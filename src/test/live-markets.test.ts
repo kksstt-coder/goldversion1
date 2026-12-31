@@ -7,19 +7,20 @@ describe('live market rules', () => {
     expect(TRADE_MARKETS[0]?.label).toBe('Tether Gold/USD');
     expect(TRADE_MARKETS[0]?.tv).toBe('BINANCE:XAUTUSDT');
   });
-  it('keeps only the three requested Binance markets', () => {
-    expect(TRADE_MARKETS.map((market) => market.label)).toEqual(['Tether Gold/USD', 'BTC/USD', 'ETH/USD']);
+  it('offers all fifteen Market coins on Trade', () => {
+    expect(TRADE_MARKETS.map((market) => market.id)).toEqual(INSTRUMENTS.map((market) => market.symbol));
+    expect(TRADE_MARKETS).toHaveLength(15);
     expect(TRADE_MARKETS.every((market) => market.source === 'BINANCE')).toBe(true);
   });
-  it('filters the three-symbol search by typed text', () => {
-    expect(filterMarkets('')).toHaveLength(3);
+  it('filters the fifteen-symbol search by typed text', () => {
+    expect(filterMarkets('')).toHaveLength(15);
     expect(filterMarkets('gold').map((market) => market.id)).toEqual(['XAUTUSD']);
     expect(filterMarkets('btc/usd').map((market) => market.id)).toEqual(['BTCUSD']);
     expect(filterMarkets('eur')).toEqual([]);
   });
   it('reads Binance prices as numbers and rejects malformed rows', () => {
-    expect(parseBinanceTickers([{ symbol:'XAUTUSDT', lastPrice:'3624.59', priceChange:'3.70', priceChangePercent:'0.102' },{ symbol:'BTCUSDT', lastPrice:'0', priceChange:'1', priceChangePercent:'1' },{ symbol:'DOGEUSDT', lastPrice:'1', priceChange:'1', priceChangePercent:'1' }]))
-      .toEqual({ XAUTUSD: { price:3624.59, change:0.102, changeAmount:3.7 } });
+    expect(parseBinanceTickers([{ symbol:'XAUTUSDT', lastPrice:'3624.59', priceChange:'3.70', priceChangePercent:'0.102' },{ symbol:'BTCUSDT', lastPrice:'0', priceChange:'1', priceChangePercent:'1' },{ symbol:'UNKNOWNUSDT', lastPrice:'1', priceChange:'1', priceChangePercent:'1' }]))
+      .toEqual({ XAUTUSD: { price:3624.59, change:0.102, changeAmount:3.7, volume:0 } });
   });
   it('maps every user timeframe to the widget interval', () => {
     expect(Object.entries(INTERVALS).map(([key]) => chartConfig('BTCUSD', key as keyof typeof INTERVALS, 'candlestick').interval)).toEqual(['1','5','15','60','240','D']);
@@ -43,7 +44,7 @@ describe('live market rules', () => {
   });
   it('sorts unavailable prices last in both directions', () => {
     const items = INSTRUMENTS.slice(0,3).map((item,i) => ({...item,change:i === 0 ? NaN : i}));
-    expect(selectInstruments(items,{category:'all',query:'',sort:'asc'}).at(-1)?.symbol).toBe('EURUSD');
-    expect(selectInstruments(items,{category:'all',query:'',sort:'desc'}).at(-1)?.symbol).toBe('EURUSD');
+    expect(selectInstruments(items,{category:'all',query:'',sort:'asc'}).at(-1)?.symbol).toBe('XAUTUSD');
+    expect(selectInstruments(items,{category:'all',query:'',sort:'desc'}).at(-1)?.symbol).toBe('XAUTUSD');
   });
 });

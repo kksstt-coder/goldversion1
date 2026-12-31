@@ -4,7 +4,7 @@ import { ChevronDown, Search, X } from 'lucide-react';
 import { Dialog, DialogClose, DialogDescription, DialogPortal, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { filterMarkets, type TradeMarket } from '@/lib/trading-chart';
 
-/** Symbol search in the TradingView manner, limited to the three Trade markets. */
+/** Symbol search in the TradingView manner, shared with the selected Market coins. */
 export function MarketPicker({ market, onSelect }: { market: TradeMarket; onSelect: (id: string) => void }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');

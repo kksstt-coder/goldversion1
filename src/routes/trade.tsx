@@ -13,9 +13,9 @@ export const Route = createFileRoute("/trade")({
   head: () => ({
     meta: [
       { title: "Trade — GoldVault Exchange" },
-      { name: "description", content: "Buy and sell gold on GoldVault Exchange." },
+      { name: "description", content: "View Binance crypto charts and open Buy or Sell order windows on GoldVault Exchange." },
       { property: "og:title", content: "Trade — GoldVault Exchange" },
-      { property: "og:description", content: "Buy and sell gold on GoldVault Exchange." },
+      { property: "og:description", content: "View Binance crypto charts and open Buy or Sell order windows on GoldVault Exchange." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

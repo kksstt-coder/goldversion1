@@ -1,14 +1,8 @@
 import type { LiveQuote } from './live-quotes';
-import { TRADE_MARKETS } from './trading-chart';
-
-const SYMBOL_TO_ID: Record<string, string> = {};
-for (const market of TRADE_MARKETS) {
-  const symbol = market.tv.split(':')[1];
-  if (symbol) SYMBOL_TO_ID[symbol] = market.id;
-}
-const SYMBOLS = TRADE_MARKETS.map((market) => market.tv.split(':')[1]).filter((symbol): symbol is string => Boolean(symbol));
-export const BINANCE_STREAM_URL = `wss://data-stream.binance.vision/stream?streams=${SYMBOLS.map((symbol) => `${symbol.toLowerCase()}@miniTicker`).join('/')}`;
-export const BINANCE_REST_URL = `https://data-api.binance.vision/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(SYMBOLS))}`;
+import { BINANCE_IDS, CRYPTO_MARKETS } from './crypto-markets';
+export { BINANCE_REST_URL } from './crypto-markets';
+const SYMBOL_TO_ID = BINANCE_IDS;
+export const BINANCE_STREAM_URL = `wss://data-stream.binance.vision/stream?streams=${CRYPTO_MARKETS.map((market) => `${market.binance.toLowerCase()}@miniTicker`).join('/')}`;
 
 export interface BinanceStreamQuote { id: string; quote: LiveQuote }
 
@@ -28,5 +22,5 @@ export function parseBinanceStreamMessage(raw: unknown): BinanceStreamQuote | nu
   const price = Number(item['c']);
   const open = Number(item['o']);
   if (!id || !Number.isFinite(price) || price <= 0 || !Number.isFinite(open) || open <= 0) return null;
-  return { id, quote: { price, changeAmount: price - open, change: ((price - open) / open) * 100 } };
+  return { id, quote: { price, changeAmount: price - open, change: ((price - open) / open) * 100, volume: Number(item['q']) || 0 } };
 }

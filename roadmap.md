@@ -24,7 +24,7 @@
 - [ ] Prevent mobile input auto-zoom and fit Choose Deposit Method on small phones.
 
 - [x] Trade: Binance-only Tether Gold/BTC/ETH markets, 4h default, TradingView chart and non-clickable live quote, Volume removed, searchable selector and three-stage Buy/Sell countdown window with live prices.
-- [ ] Home/Market: replace sample prices with available live quotes; unsupported markets need a licensed data provider.
+- [ ] This request: Home five live Binance coins per tab, Market 15 coins without Forex, same 15 in Trade dropdown; verify live updates, logos and phone fit.
 - [ ] Import Notifications page and original wallpaper; connect header bell and verify empty list/settings.
 - [ ] Keep Notifications empty until real notices exist; do not display repository samples.
 

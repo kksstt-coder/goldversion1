@@ -39,6 +39,8 @@ use the editor.
 - Wallet state is one `WalletProvider` in `__root.tsx`, read with `useWallet()` from `src/lib/wallet-context.tsx`; never call `useImTokenWallet` in a page. Why: one adapter instance must survive page changes.
 - Every page renders inside `AppShell`, which shows the connect screen instead of the page (and hides navigation) until the wallet is connected. Why: nothing is usable without a wallet.
 
-- Live quotes use one public, fixed-symbol server function (Binance preferred, Bitfinex as fill-in) and shared Query cache; never forward wallet data or fabricate unavailable quotes. Why: preserve privacy and consistent figures across pages.
+- Live quotes use one public, fixed-symbol Binance server function and shared Query cache; never forward wallet data or fabricate unavailable quotes. Why: preserve privacy and consistent figures across pages.
 - Trade's price is a TradingView Single Quote embed, not the quote server function. Why: it streams all listed markets.
-- TradingView embeds are created only in effects and recreated per symbol/interval/style with Volume requested by default. Why: SSR safety and functional external controls without touching the order window.
+- TradingView embeds are created only in effects and recreated per symbol/interval/style with Volume hidden. Why: SSR safety and functional external controls without touching the order window.
+
+- Home, Market and Trade derive their selected Binance symbols from `src/lib/crypto-markets.ts`; streaming updates write into the shared quote Query cache. Why: all three screens must offer the same coins and consistent live values.

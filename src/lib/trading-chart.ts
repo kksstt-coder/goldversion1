@@ -1,11 +1,10 @@
+import { CRYPTO_MARKETS } from "./crypto-markets";
 export type MarketCategory = 'crypto';
 export interface TradeMarket { id: string; label: string; name: string; tv: string; source: 'BINANCE'; category: MarketCategory }
-/** The three Binance markets selected for Trade; the display labels remain unchanged. */
-export const TRADE_MARKETS: readonly TradeMarket[] = [
-  { id: 'XAUTUSD', label: 'Tether Gold/USD', name: 'Tether Gold vs US Dollar', tv: 'BINANCE:XAUTUSDT', source: 'BINANCE', category: 'crypto' },
-  { id: 'BTCUSD', label: 'BTC/USD', name: 'Bitcoin vs US Dollar', tv: 'BINANCE:BTCUSDT', source: 'BINANCE', category: 'crypto' },
-  { id: 'ETHUSD', label: 'ETH/USD', name: 'Ethereum vs US Dollar', tv: 'BINANCE:ETHUSDT', source: 'BINANCE', category: 'crypto' },
-];
+export const TRADE_MARKETS: readonly TradeMarket[] = CRYPTO_MARKETS.map((market) => ({
+  id: market.id, label: market.coin === 'XAUT' ? 'Tether Gold/USD' : `${market.coin}/USD`,
+  name: `${market.name} vs US Dollar`, tv: `BINANCE:${market.binance}`, source: 'BINANCE', category: 'crypto',
+}));
 /** Symbol search: case-insensitive matching on label, name, id or source. */
 export function filterMarkets(query: string): TradeMarket[] {
   const q = query.trim().toLowerCase().replace(/[\s/]/g, '');

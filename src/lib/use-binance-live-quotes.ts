@@ -1,42 +1,37 @@
-import { useEffect, useState } from 'react';
-import { BINANCE_REST_URL, BINANCE_STREAM_URL, parseBinanceStreamMessage } from './binance-live';
-import { parseBinanceTickers, type LiveQuote } from './live-quotes';
+import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { BINANCE_STREAM_URL, parseBinanceStreamMessage } from './binance-live';
+import { liveQuotesOptions } from './live-quotes-query';
+import type { LiveQuote, QuoteSnapshot } from './live-quotes';
 
-/** Initial public prices plus Binance's streaming updates; no wallet data is sent. */
+/** Every screen uses the same quote cache; polling is the fallback when streaming is unavailable. */
 export function useBinanceLiveQuotes(enabled: boolean): Record<string, LiveQuote> {
-  const [quotes, setQuotes] = useState<Record<string, LiveQuote>>({});
+  const client = useQueryClient();
+  const { data } = useQuery({ ...liveQuotesOptions(), enabled });
   useEffect(() => {
     if (!enabled) return;
     let active = true;
     let socket: WebSocket | null = null;
     let reconnect: number | undefined;
     const connect = () => {
-      if (!active || typeof WebSocket === 'undefined') return;
+      if (!active) return;
       socket = new WebSocket(BINANCE_STREAM_URL);
       socket.onmessage = (event) => {
         const parsed = parseBinanceStreamMessage(event.data);
-        if (active && parsed) setQuotes((current) => ({ ...current, [parsed.id]: parsed.quote }));
+        if (!active || !parsed) return;
+        client.setQueryData<QuoteSnapshot>(['live-quotes'], (current) => ({
+          quotes: { ...current?.quotes, [parsed.id]: parsed.quote }, fetchedAt: Date.now(), error: null,
+        }));
       };
       socket.onerror = () => socket?.close();
-      socket.onclose = () => {
-        if (active) reconnect = window.setTimeout(connect, 3000);
-      };
+      socket.onclose = () => { if (active) reconnect = window.setTimeout(connect, 3000); };
     };
-    const loadInitial = async () => {
-      try {
-        const response = await fetch(BINANCE_REST_URL);
-        if (!response.ok) return;
-        const initial = parseBinanceTickers(await response.json());
-        if (active) setQuotes((current) => ({ ...initial, ...current }));
-      } catch { /* The stream remains the source of live updates. */ }
-    };
-    void loadInitial();
     connect();
     return () => {
       active = false;
       if (reconnect !== undefined) window.clearTimeout(reconnect);
       if (socket) { socket.onclose = null; socket.close(); }
     };
-  }, [enabled]);
-  return quotes;
+  }, [enabled, client]);
+  return data?.quotes ?? {};
 }

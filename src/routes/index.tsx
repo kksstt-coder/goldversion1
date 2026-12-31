@@ -1,7 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { liveQuotesOptions } from "@/lib/live-quotes-query";
-import { quotePrice } from "@/lib/live-quotes";
-import { useState } from "react";
+import { HOME_TABS, parseHomeTab } from "@/lib/crypto-markets";
+import { formatChange, homeMarkets } from "@/lib/market-data";
+import { useBinanceLiveQuotes } from "@/lib/use-binance-live-quotes";
+import { useMarketHistory, useListingDates } from "@/lib/use-market-history";
+import { useWallet } from "@/lib/wallet-context";
+import { CoinLogo } from "@/components/market/CoinLogo";
+import { Sparkline } from "@/components/market/Sparkline";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowDown,
@@ -22,6 +27,7 @@ import { HomeBanner } from "@/components/HomeBanner";
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { tab?: string } => typeof search['tab'] === 'string' ? { tab: search['tab'] } : {},
   loader: ({ context }) => context.queryClient.ensureQueryData(liveQuotesOptions()),
   errorComponent: () => <AppShell><p>Prices could not load. Please refresh.</p></AppShell>,
   notFoundComponent: () => <AppShell><p>Page not found.</p></AppShell>,
@@ -46,15 +52,7 @@ const QUICK: { label: string; icon: LucideIcon }[] = [
   { label: "Rewards", icon: Gift },
 ];
 
-const TABS = ["Popular", "Gainers", "Losers", "New Listing"] as const;
-
-// Sample figures from the design; live prices come later.
-const COINS = [
-  { symbol: "USDT", name: "Tether", glyph: "₮", color: "bg-coin-usdt", price: "$1.0000", change: "+0.01%" },
-  { symbol: "TRX", name: "TRON", glyph: "T", color: "bg-coin-trx", price: "$0.1254", change: "+3.21%" },
-  { symbol: "BTC", name: "Bitcoin", glyph: "₿", color: "bg-coin-btc", price: "$104,320.00", change: "+1.87%" },
-  { symbol: "ETH", name: "Ethereum", glyph: "Ξ", color: "bg-coin-eth", price: "$3,742.50", change: "+2.12%" },
-];
+const TABS = HOME_TABS;
 
 const ACTIVITY = [{ title: "Deposit Success", amount: "+100.00 USDT", time: "2 mins ago" }];
 
@@ -62,14 +60,16 @@ const QUICK_CLASS =
   "flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-gold-line bg-panel-gradient px-1 py-3 text-[11px] font-semibold transition-colors active:border-primary";
 const PANEL = "rounded-2xl border border-gold-line bg-panel-gradient";
 
-// Layout only for now: figures are samples and the buttons have no actions yet.
+// Other Home sections remain unchanged; only Market Overview is live.
 function Index() {
-  const { data } = useSuspenseQuery(liveQuotesOptions());
-  const coins = COINS.map((coin) => {
-    const quote = data.quotes[`${coin.symbol}USD`];
-    return { ...coin, price: quote ? `$${quotePrice(`${coin.symbol}USD`, quote)}` : "—", change: quote ? `${quote.change >= 0 ? "+" : ""}${quote.change.toFixed(2)}%` : "—", down: Boolean(quote && quote.change < 0) };
-  });
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Popular");
+  useSuspenseQuery(liveQuotesOptions());
+  const { status } = useWallet();
+  const enabled = status === 'connected';
+  const quotes = useBinanceLiveQuotes(enabled);
+  const tab = parseHomeTab(Route.useSearch().tab);
+  const { data: history = {} } = useMarketHistory(enabled);
+  const { data: listedAt = {}, isFetching: listingLoading } = useListingDates(enabled && tab === 'New Listing');
+  const coins = homeMarkets(quotes, tab, listedAt);
 
   return (
     <AppShell>
@@ -100,49 +100,36 @@ function Index() {
           </div>
           <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto px-3.5">
             {TABS.map((name) => (
-              <button
+              <Link
                 key={name}
-                type="button"
-                aria-pressed={tab === name}
-                onClick={() => setTab(name)}
-                className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold transition-colors ${
-                  tab === name ? "bg-gold-gradient text-primary-foreground" : "bg-secondary text-muted-foreground"
-                }`}
-              >
-                {name}
-              </button>
+                to="/"
+                search={{ tab: name }}
+                replace
+                resetScroll={false}
+                aria-current={tab === name ? 'true' : undefined}
+                className={`inline-flex h-8 shrink-0 items-center rounded-full px-3 text-xs font-semibold transition-colors ${tab === name ? 'bg-gold-gradient text-primary-foreground' : 'bg-secondary text-muted-foreground'}`}
+              >{name}</Link>
             ))}
           </div>
           <ul className="mt-2.5 divide-y divide-border border-t border-border">
             {coins.map((coin) => (
               <li
                 key={coin.symbol}
-                className="grid grid-cols-[auto_minmax(0,1fr)_auto_3.4rem_2.75rem] items-center gap-2.5 px-3.5 py-2.5"
+                data-testid="home-market-row"
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 px-3 py-2.5"
               >
-                <span
-                  className={`flex size-9 items-center justify-center rounded-full text-lg leading-none font-bold text-foreground ${coin.color}`}
-                  aria-hidden="true"
-                >
-                  {coin.glyph}
-                </span>
+                <CoinLogo coin={coin.coin} className="size-8" />
                 <span className="min-w-0">
-                  <span className="block truncate text-sm leading-tight font-bold">{coin.symbol}</span>
+                  <span className="block truncate text-sm leading-tight font-bold">{coin.coin}</span>
                   <span className="block truncate text-xs leading-tight text-muted-foreground">{coin.name}</span>
                 </span>
-                <span className="text-right text-sm font-semibold tabular-nums">{coin.price}</span>
-                <span className={`text-right text-xs font-semibold tabular-nums ${coin.down ? "text-trade-down" : "text-success"}`} >{coin.change}</span>
-                <svg viewBox="0 0 44 20" className="h-5 w-full text-success" fill="none" aria-hidden="true">
-                  <path
-                    d="M1 17 L8 13 L13 15 L21 8 L27 11 L34 6 L43 2"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <span className="text-right text-xs font-semibold tabular-nums sm:text-sm">{coin.price === "—" ? "—" : `$${coin.price}`}</span>
+                <span className={`text-right text-[11px] font-semibold tabular-nums ${!Number.isFinite(coin.change) ? 'text-muted-foreground' : coin.change < 0 ? 'text-trade-down' : 'text-success'}`}>{formatChange(coin.change)}</span>
+                <Sparkline prices={[...(history[coin.symbol] ?? []), ...(quotes[coin.symbol] ? [quotes[coin.symbol]!.price] : [])]} change={coin.change} className="col-start-3 col-end-5 ml-auto h-4 w-12" />
               </li>
             ))}
           </ul>
+          {coins.length === 0 && <p className="px-3.5 py-5 text-center text-sm text-muted-foreground">{tab === 'New Listing' && listingLoading ? 'Loading listings…' : tab === 'Gainers' ? 'No gainers right now.' : tab === 'Losers' ? 'No losers right now.' : 'Market data unavailable.'}</p>}
         </section>
 
         <button type="button" className="block w-full transition-transform active:scale-[0.99]">

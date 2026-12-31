@@ -1,3 +1,6 @@
+import { useBinanceLiveQuotes } from "@/lib/use-binance-live-quotes";
+import { useMarketHistory } from "@/lib/use-market-history";
+import { useWallet } from "@/lib/wallet-context";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { liveQuotesOptions } from "@/lib/live-quotes-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -33,13 +36,13 @@ export const Route = createFileRoute("/market")({
       {
         name: "description",
         content:
-          "Forex, metals, indices and crypto quotes in one market watchlist with search, categories and sorting.",
+          "Live Binance crypto quotes with search and daily change sorting.",
       },
       { property: "og:title", content: "Market — GoldVault Exchange" },
       {
         property: "og:description",
         content:
-          "Forex, metals, indices and crypto quotes in one market watchlist with search, categories and sorting.",
+          "Live Binance crypto quotes with search and daily change sorting.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -49,7 +52,10 @@ export const Route = createFileRoute("/market")({
 });
 
 function MarketPage() {
-  const { data } = useSuspenseQuery(liveQuotesOptions());
+  useSuspenseQuery(liveQuotesOptions());
+  const { status } = useWallet();
+  const quotes = useBinanceLiveQuotes(status === 'connected');
+  const { data: history = {} } = useMarketHistory(status === 'connected');
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 
@@ -58,7 +64,8 @@ function MarketPage() {
       <div className="market-theme">
         <AppHeader />
         <MarketScreen
-          quotes={data.quotes}
+          quotes={quotes}
+          history={history}
           category={parseCategory(search.cat)}
           query={search.q ?? ""}
           sort={parseSort(search.sort)}
