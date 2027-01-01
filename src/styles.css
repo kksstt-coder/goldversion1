@@ -1255,3 +1255,41 @@ color:var(--foreground);
   .gt-figures { margin-top: 10px; padding-block: 12px; gap: 12px 8px; }
 }
 .trade-quote { pointer-events: none; }
+
+/* Global loading: every state below is removed by a real load event, never by a timer. */
+@layer components {
+  .gv-shimmer, img[data-img="loading"] {
+    background-color: color-mix(in oklab, var(--secondary) 45%, transparent);
+    background-image: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--gold) 16%, transparent) 50%, transparent 70%);
+    background-size: 220% 100%;
+    background-repeat: no-repeat;
+    border-radius: 10px;
+    animation: gv-shimmer 1.4s linear infinite;
+  }
+  .gv-shimmer { display: inline-block; vertical-align: middle; }
+  img[data-img="loaded"], .gv-page-enter { animation: gv-fade-in 200ms ease-out; }
+}
+.deposit-theme, .notification-page, .market-theme main { animation: gv-fade-in 200ms ease-out; }
+
+.gv-boot { position: fixed; inset: 0; z-index: 2000; display: grid; place-content: center; justify-items: center; gap: 26px; background: radial-gradient(circle at 50% 45%, var(--charcoal), var(--navy-deep) 70%); animation: gv-boot-failsafe 1ms linear 15s forwards; }
+.gv-boot[data-leaving] { pointer-events: none; animation: gv-fade-out 220ms ease-out forwards; }
+.gv-boot-logo { width: min(64vw, 260px); height: auto; }
+.gv-boot-track { position: relative; width: 132px; height: 3px; overflow: hidden; border-radius: 999px; background: var(--gold-line); }
+.gv-boot-track span, .gv-route-progress span { position: absolute; inset: 0; width: 45%; border-radius: inherit; background: linear-gradient(90deg, transparent, var(--gold-light), var(--gold)); animation: gv-slide 1.1s ease-in-out infinite; }
+
+/* The delay keeps the bar hidden for page changes that finish straight away. */
+.gv-route-progress { position: fixed; inset: 0 0 auto; z-index: 1500; height: 2px; overflow: hidden; pointer-events: none; opacity: 0; animation: gv-fade-in 120ms ease-out 120ms forwards; }
+
+.trade-chart, .trade-quote { position: relative; }
+.trade-embed-loading { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border-radius: inherit; background-color: var(--ink); pointer-events: none; }
+.trade-quote .trade-embed-loading { border-radius: 14px; }
+
+@keyframes gv-shimmer { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+@keyframes gv-slide { from { transform: translateX(-110%); } to { transform: translateX(235%); } }
+@keyframes gv-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gv-fade-out { to { opacity: 0; } }
+@keyframes gv-boot-failsafe { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .gv-shimmer, img[data-img], .gv-page-enter, .deposit-theme, .notification-page, .market-theme main { animation: none; }
+  .gv-boot-track span, .gv-route-progress span { width: 100%; animation: none; }
+}

@@ -3,11 +3,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bitcoin, Check, ChevronLeft, ChevronRight, Headset } from "lucide-react";
 import { useState } from "react";
 
-import bankUrlAsset from "@/assets/bank-building.png.asset.json";
+import { AppImage } from "@/components/AppImage";
+import bankUrlAsset from "@/assets/withdraw-bank.webp.asset.json";
 const bankUrl = bankUrlAsset.url;
-import walletUrlAsset from "@/assets/deposit-wallet.png.asset.json";
+import walletUrlAsset from "@/assets/deposit-wallet.webp.asset.json";
 const walletUrl = walletUrlAsset.url;
-import wavesUrlAsset from "@/assets/deposit-waves.png.asset.json";
+import wavesUrlAsset from "@/assets/withdraw-frame.webp.asset.json";
 const wavesUrl = wavesUrlAsset.url;
 
 export const Route = createFileRoute("/deposit/")({
@@ -57,7 +58,7 @@ function DepositPage() {
     <DepositFrame>
       <div className="bg-background">
         <main className="relative mx-auto flex h-dvh min-h-[560px] w-full max-w-[430px] flex-col overflow-hidden bg-background px-[15px] pb-6 pt-4 text-foreground">
-          <img
+          <AppImage
             src={wavesUrl}
             alt=""
             aria-hidden="true"
@@ -82,7 +83,7 @@ function DepositPage() {
             </button>
           </header>
 
-          <img
+          <AppImage
             src={walletUrl}
             alt="Wallet with a coin and a deposit arrow"
             width={1230}
@@ -114,7 +115,7 @@ function DepositPage() {
                   }`}
                 >
                   {image ? (
-                    <img src={image} alt="" className="size-14 shrink-0 object-contain" />
+                    <AppImage src={image} alt="" className="size-14 shrink-0 object-contain" />
                   ) : (
                     <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-bitcoin text-foreground">
                       <Bitcoin className="size-8" strokeWidth={2.5} />

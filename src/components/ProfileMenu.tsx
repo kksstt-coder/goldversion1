@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
+import { AppImage } from "@/components/AppImage";
 import kycBg from "@/assets/kyc-card-background.webp.asset.json";
 
 const GOLD = "url(#profile-menu-gold)";
@@ -101,7 +102,7 @@ export function ProfileMenu() {
         aria-label="KYC Verification"
         className="relative isolate grid aspect-[1200/243] grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5 overflow-hidden rounded-[4.6%/22.8%] bg-ink pr-[3.2%] pl-[24%] shadow-[0_0_14px_-2px_var(--gold-line)]"
       >
-        <img
+        <AppImage
           src={kycBg.url}
           alt=""
           width={1200}

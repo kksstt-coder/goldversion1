@@ -1,9 +1,10 @@
+import { AppImage } from "@/components/AppImage";
 import logo from "@/assets/goldvault-logo.webp.asset.json";
 
 /** Brand logo (mark and wordmark in one image); public/favicon.png is its chart mark. */
 export function GoldVaultLogo() {
   return (
-    <img
+    <AppImage
       src={logo.url}
       alt="GoldVault Exchange"
       width={553}

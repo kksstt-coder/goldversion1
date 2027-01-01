@@ -1,8 +1,6 @@
-import { useBinanceLiveQuotes } from "@/lib/use-binance-live-quotes";
+import { useBinanceLiveQuotes, useLiveQuotesLoading } from "@/lib/use-binance-live-quotes";
 import { useMarketHistory } from "@/lib/use-market-history";
 import { useWallet } from "@/lib/wallet-context";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { liveQuotesOptions } from "@/lib/live-quotes-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AppHeader, AppShell } from "@/components/AppShell";
@@ -27,7 +25,6 @@ export const Route = createFileRoute("/market")({
     const sort = text(search["sort"]);
     return { ...(q ? { q } : {}), ...(cat ? { cat } : {}), ...(sort ? { sort } : {}) };
   },
-  loader: ({ context }) => context.queryClient.ensureQueryData(liveQuotesOptions()),
   errorComponent: () => <AppShell><p>Prices could not load. Please refresh.</p></AppShell>,
   notFoundComponent: () => <AppShell><p>Market not found.</p></AppShell>,
   head: () => ({
@@ -52,10 +49,10 @@ export const Route = createFileRoute("/market")({
 });
 
 function MarketPage() {
-  useSuspenseQuery(liveQuotesOptions());
   const { status } = useWallet();
   const quotes = useBinanceLiveQuotes(status === 'connected');
-  const { data: history = {} } = useMarketHistory(status === 'connected');
+  const quotesLoading = useLiveQuotesLoading(status === 'connected');
+  const { data: history = {}, isLoading: historyLoading } = useMarketHistory(status === 'connected');
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 
@@ -66,6 +63,8 @@ function MarketPage() {
         <MarketScreen
           quotes={quotes}
           history={history}
+          quotesLoading={quotesLoading}
+          historyLoading={historyLoading}
           category={parseCategory(search.cat)}
           query={search.q ?? ""}
           sort={parseSort(search.sort)}

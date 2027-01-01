@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { WalletProvider } from "../lib/wallet-context";
 import { Toaster } from "../components/ui/sonner";
+import { BootScreen, RouteProgress } from "../components/AppLoading";
 
 function NotFoundComponent() {
   return (
@@ -132,6 +133,8 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <WalletProvider>
         <Outlet />
+        <RouteProgress />
+        <BootScreen />
         <Toaster position="top-center" style={{ zIndex: 1200 }} />
       </WalletProvider>
     </QueryClientProvider>

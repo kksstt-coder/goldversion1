@@ -15,9 +15,10 @@ import {
 import { QRCodeSVG } from "qrcode.react";
 import { useState, type ReactNode } from "react";
 
-import bgUrlAsset from "@/assets/deposit-bg.png.asset.json";
+import { AppImage } from "@/components/AppImage";
+import bgUrlAsset from "@/assets/notifications-background.webp.asset.json";
 const bgUrl = bgUrlAsset.url;
-import walletUrlAsset from "@/assets/deposit-wallet.png.asset.json";
+import walletUrlAsset from "@/assets/deposit-wallet.webp.asset.json";
 const walletUrl = walletUrlAsset.url;
 
 const title = "Deposit Crypto — USDT";
@@ -137,7 +138,7 @@ function CryptoDepositPage() {
           </header>
 
           <div className="mb-[10px] grid grid-cols-[auto_minmax(0,1fr)] items-center gap-[12px]">
-            <img
+            <AppImage
               src={walletUrl}
               alt="Wallet with a coin and a deposit arrow"
               width={1230}

@@ -14,8 +14,9 @@ import {
   Wallet,
 } from "lucide-react";
 
-import walletAsset from "@/assets/withdraw-wallet.png.asset.json";
-import frameAsset from "@/assets/withdraw-frame.png.asset.json";
+import { AppImage } from "@/components/AppImage";
+import walletAsset from "@/assets/withdraw-wallet.webp.asset.json";
+import frameAsset from "@/assets/withdraw-frame.webp.asset.json";
 import trc20Asset from "@/assets/withdraw-usdt-trc20.png.asset.json";
 import erc20Asset from "@/assets/withdraw-usdt-erc20.png.asset.json";
 import bep20Asset from "@/assets/withdraw-usdt-bep20.png.asset.json";
@@ -72,7 +73,7 @@ function CryptoWithdrawal() {
     <AppShell bare>
       <div className="deposit-theme flex min-h-dvh justify-center bg-navy-deep">
         <main className="relative flex min-h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-background text-foreground">
-          <img
+          <AppImage
             src={frameAsset.url}
             alt=""
             aria-hidden="true"
@@ -96,7 +97,7 @@ function CryptoWithdrawal() {
 
             {/* Balance */}
             <section className="mt-3 grid h-[82px] grid-cols-[auto_1px_minmax(0,1fr)] items-center gap-4 rounded-[22px] border border-border dp-field-surface px-5">
-              <img
+              <AppImage
                 src={walletAsset.url}
                 alt=""
                 width={1536}
@@ -166,7 +167,7 @@ function CryptoWithdrawal() {
                               color: selected ? GOLD : "var(--foreground)",
                             }}
                           >
-                            <img
+                            <AppImage
                               src={NETWORK_LOGOS[n]}
                               alt=""
                               width={144}

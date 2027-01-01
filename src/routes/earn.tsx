@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { AppImage } from "@/components/AppImage";
 import heroArt from "@/assets/earn-growth-coins.webp.asset.json";
 import diamondArt from "@/assets/earn-plan-diamond.webp.asset.json";
 import goldArt from "@/assets/earn-plan-gold.webp.asset.json";
@@ -97,7 +98,7 @@ function EarnPage() {
 function Hero() {
   return (
     <section className="earn-panel relative flex min-h-[132px] overflow-hidden rounded-3xl">
-      <img
+      <AppImage
         src={heroArt.url}
         alt="Gold coins, a rising chart and a growing seedling"
         width={1200}
@@ -229,7 +230,7 @@ function PlanCard({ plan }: { plan: Plan }) {
   return (
     <article className="earn-panel relative grid grid-cols-[27%_minmax(0,1fr)_auto] items-stretch overflow-hidden rounded-2xl">
       <div className="relative min-h-[84px]">
-        <img
+        <AppImage
           src={plan.image}
           alt=""
           width={480}
@@ -284,7 +285,7 @@ function PlanCard({ plan }: { plan: Plan }) {
 function WhyChoose() {
   return (
     <section className="earn-panel relative overflow-hidden rounded-3xl">
-      <img
+      <AppImage
         src={giftArt.url}
         alt=""
         width={1000}

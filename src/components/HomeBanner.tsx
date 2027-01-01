@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { AppImage } from "@/components/AppImage";
 import anniversary from "@/assets/home-slide-13th.webp.asset.json";
 import crypto from "@/assets/home-slide-crypto-trading.webp.asset.json";
 import gold from "@/assets/home-slide-gold-trade.webp.asset.json";
@@ -38,7 +39,7 @@ export function HomeBanner() {
             aria-label={`${i + 1} of ${SLIDES.length}: ${slide.alt}`}
             className="flex aspect-[1200/474] w-full shrink-0 snap-center items-center"
           >
-            <img
+            <AppImage
               src={slide.src}
               alt=""
               width={1200}

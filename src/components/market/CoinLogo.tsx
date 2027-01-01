@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { AppImage } from "@/components/AppImage";
 import xaut from "@/assets/coin-xaut.png.asset.json";
 import btc from "@/assets/coin-btc.png.asset.json";
 import eth from "@/assets/coin-eth.png.asset.json";
@@ -20,6 +21,6 @@ export function CoinLogo({ coin, className }: { coin: string; className?: string
   const [failed, setFailed] = useState(false);
   const logo = LOGOS[coin];
   return <span className={cn("inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary", className)}>
-    {logo && !failed ? <img src={logo.url} alt={`${coin} logo`} width={36} height={36} loading="lazy" decoding="async" className="size-full object-contain" onError={() => setFailed(true)} /> : <span className="text-xs font-bold">{coin.slice(0, 3)}</span>}
+    {logo && !failed ? <AppImage src={logo.url} alt={`${coin} logo`} width={36} height={36} loading="lazy" decoding="async" className="size-full object-contain" onError={() => setFailed(true)} /> : <span className="text-xs font-bold">{coin.slice(0, 3)}</span>}
   </span>;
 }

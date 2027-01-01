@@ -5,8 +5,9 @@ import { GoldVaultNavigation } from "@/components/GoldVaultNavigation";
 import { GoldVaultLogo } from "@/components/GoldVaultLogo";
 import { WalletPanel } from "@/components/WalletPanel";
 import { useWallet } from "@/lib/wallet-context";
-import connectBackground from "@/assets/wallet-connect-background.png.asset.json";
-import connectLogo from "@/assets/goldvault-connect-logo.png.asset.json";
+import { AppImage } from "@/components/AppImage";
+import connectBackground from "@/assets/wallet-connect-background.webp.asset.json";
+import connectLogo from "@/assets/goldvault-connect-logo.webp.asset.json";
 
 /** Shared brand header used by standard pages and the imported Market screen. */
 export function AppHeader() {
@@ -43,7 +44,7 @@ export function AppShell({
   if (!connected) {
     return (
       <main className="wallet-connect-page">
-        <img
+        <AppImage
           className="wallet-connect-background"
           src={connectBackground.url}
           alt=""
@@ -53,7 +54,7 @@ export function AppShell({
         />
         <div className="wallet-connect-content">
           <header className="wallet-connect-brand">
-            <img
+            <AppImage
               src={connectLogo.url}
               alt="GoldVault Exchange"
               width={1920}
@@ -82,7 +83,7 @@ export function AppShell({
     <div className={`flex min-h-dvh flex-col ${connected ? "gv-navigation-space" : ""}`}>
       <AppHeader />
 
-      <main className={`flex-1 px-[15px] ${compact ? "py-3" : "py-6"}`}>
+      <main className={`gv-page-enter flex-1 px-[15px] ${compact ? "py-3" : "py-6"}`}>
         <div className="mx-auto w-full max-w-[430px]">{children}</div>
       </main>
 

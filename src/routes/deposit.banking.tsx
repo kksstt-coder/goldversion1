@@ -4,9 +4,10 @@ import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } fr
 import { Check, ChevronLeft, CloudUpload, Copy, Headset, Send, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
-import bgUrlAsset from "@/assets/deposit-bg.png.asset.json";
+import { AppImage } from "@/components/AppImage";
+import bgUrlAsset from "@/assets/notifications-background.webp.asset.json";
 const bgUrl = bgUrlAsset.url;
-import slipUrlAsset from "@/assets/payment-slip.png.asset.json";
+import slipUrlAsset from "@/assets/payment-slip.webp.asset.json";
 const slipUrl = slipUrlAsset.url;
 import {
   Select,
@@ -320,7 +321,8 @@ function DepositPage() {
                     </span>
                   </span>
                 </button>
-                <img
+                <AppImage
+                  loading="lazy"
                   src={slipUrl}
                   alt=""
                   width={1536}

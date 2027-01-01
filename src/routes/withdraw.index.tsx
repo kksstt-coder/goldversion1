@@ -3,9 +3,10 @@ import { createFileRoute, Link, useCanGoBack, useRouter } from "@tanstack/react-
 import { useState } from "react";
 import { Bitcoin, Check, ChevronLeft, ChevronRight, Headset } from "lucide-react";
 
-import walletAsset from "@/assets/withdraw-wallet.png.asset.json";
-import bankAsset from "@/assets/withdraw-bank.png.asset.json";
-import frameAsset from "@/assets/withdraw-frame.png.asset.json";
+import { AppImage } from "@/components/AppImage";
+import walletAsset from "@/assets/withdraw-wallet.webp.asset.json";
+import bankAsset from "@/assets/withdraw-bank.webp.asset.json";
+import frameAsset from "@/assets/withdraw-frame.webp.asset.json";
 
 export const Route = createFileRoute("/withdraw/")({
   head: () => ({
@@ -40,7 +41,7 @@ function Index() {
     <AppShell bare>
       <div className="deposit-theme flex min-h-dvh justify-center bg-navy-deep">
         <main className="relative flex min-h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-background text-foreground">
-          <img
+          <AppImage
             src={frameAsset.url}
             alt=""
             aria-hidden="true"
@@ -72,7 +73,7 @@ function Index() {
               </button>
             </header>
 
-            <img
+            <AppImage
               src={walletAsset.url}
               alt="Wallet with a gold coin"
               width={1536}
@@ -98,7 +99,7 @@ function Index() {
                 title="Banking"
                 subtitle="Withdraw to your bank account"
                 icon={
-                  <img
+                  <AppImage
                     src={bankAsset.url}
                     alt=""
                     width={1536}

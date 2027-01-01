@@ -3,7 +3,8 @@ import { BarChart3, ChevronDown, ChevronUp, ChevronsUpDown, Search, X } from "lu
 import type { CSSProperties } from "react";
 
 import { type LiveQuote } from "@/lib/live-quotes";
-import background from "@/assets/market-background.png.asset.json";
+import { AppImage } from "@/components/AppImage";
+import background from "@/assets/market-background.webp.asset.json";
 import {
   CATEGORIES,
   quotedInstruments,
@@ -50,7 +51,7 @@ function ChangeBadge({ change }: { change: number }) {
   );
 }
 
-function InstrumentRow({ item, prices }: { item: Instrument; prices: readonly number[] }) {
+function InstrumentRow({ item, prices, quotesLoading, historyLoading }: { item: Instrument; prices: readonly number[]; quotesLoading: boolean; historyLoading: boolean }) {
   return (
     <li data-testid="market-row" title="Binance USDT quote; streaming updates with polling fallback" className="glass-panel grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-12 rad-30 px-18 py-16">
       <CoinLogo coin={item.coin} className="size-64" />
@@ -59,10 +60,10 @@ function InstrumentRow({ item, prices }: { item: Instrument; prices: readonly nu
         <p className="mt-3 truncate fs-20 text-muted-foreground">{item.name}</p>
       </div>
       <div className="text-right">
-        <p className="fs-27 font-semibold tabular-nums">{item.price}</p>
-        <Sparkline prices={prices} change={item.change} className="ml-auto h-32 w-100" />
+        <p className="fs-27 font-semibold tabular-nums">{quotesLoading ? <span className="gv-shimmer h-25 w-124" /> : item.price}</p>
+        {historyLoading ? <span className="gv-shimmer h-32 w-100" /> : <Sparkline prices={prices} change={item.change} className="ml-auto h-32 w-100" />}
       </div>
-      <ChangeBadge change={item.change} />
+      {quotesLoading ? <span className="gv-shimmer h-50 w-139 rounded-full" /> : <ChangeBadge change={item.change} />}
     </li>
   );
 }
@@ -70,6 +71,8 @@ function InstrumentRow({ item, prices }: { item: Instrument; prices: readonly nu
 export function MarketScreen({
   quotes,
   history,
+  quotesLoading,
+  historyLoading,
   category,
   query,
   sort,
@@ -77,6 +80,8 @@ export function MarketScreen({
 }: {
   quotes: Record<string, LiveQuote>;
   history: Record<string, number[]>;
+  quotesLoading: boolean;
+  historyLoading: boolean;
   category: Category;
   query: string;
   sort: SortDirection | undefined;
@@ -92,13 +97,13 @@ export function MarketScreen({
         <main style={ARTBOARD} className="relative isolate min-h-screen overflow-hidden bg-background px-21 pb-20">
           {/* The artwork is pinned to the top and to the bottom, so its globe and waves keep their shape on any screen height. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-            <img
+            <AppImage
               src={background.url}
               alt=""
               fetchPriority="high"
               className="absolute inset-x-0 top-0 w-full [mask-image:linear-gradient(to_bottom,black_38%,transparent_52%)]"
             />
-            <img
+            <AppImage
               src={background.url}
               alt=""
               className="absolute inset-x-0 bottom-0 w-full [mask-image:linear-gradient(to_bottom,transparent_62%,black_78%)]"
@@ -191,7 +196,7 @@ export function MarketScreen({
             {rows.length > 0 ? (
               <ul className="mt-4 flex flex-col gap-3">
                 {rows.map((item) => (
-                  <InstrumentRow key={item.symbol} item={item} prices={[...(history[item.symbol] ?? []), ...(quotes[item.symbol] ? [quotes[item.symbol]!.price] : [])]} />
+                  <InstrumentRow key={item.symbol} quotesLoading={quotesLoading} historyLoading={historyLoading} item={item} prices={[...(history[item.symbol] ?? []), ...(quotes[item.symbol] ? [quotes[item.symbol]!.price] : [])]} />
                 ))}
               </ul>
             ) : (

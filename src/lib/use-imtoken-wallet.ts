@@ -13,6 +13,11 @@ export type WalletStatus =
 // restores the connection without asking again.
 const SESSION_KEY = "goldvault.wallet.connected";
 
+/** True when this browser connected before, so detection may restore the wallet. */
+export function hasSavedWalletSession(): boolean {
+  return window.localStorage.getItem(SESSION_KEY) === "1";
+}
+
 function readableError(err: unknown): string {
   const msg = err instanceof Error ? err.message : typeof err === "string" ? err : "";
   if (/reject|denied|cancel/i.test(msg)) return "Connection request was declined in imToken.";

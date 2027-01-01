@@ -1,8 +1,6 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { liveQuotesOptions } from "@/lib/live-quotes-query";
 import { HOME_TABS, parseHomeTab } from "@/lib/crypto-markets";
 import { formatChange, homeMarkets } from "@/lib/market-data";
-import { useBinanceLiveQuotes } from "@/lib/use-binance-live-quotes";
+import { useBinanceLiveQuotes, useLiveQuotesLoading } from "@/lib/use-binance-live-quotes";
 import { useMarketHistory, useListingDates } from "@/lib/use-market-history";
 import { useWallet } from "@/lib/wallet-context";
 import { CoinLogo } from "@/components/market/CoinLogo";
@@ -19,6 +17,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { AppImage } from "@/components/AppImage";
 import welcomeBonus from "@/assets/welcome-bonus.webp.asset.json";
 import { AppShell } from "@/components/AppShell";
 import { NetworkWarning } from "@/components/ConnectedWallet";
@@ -28,7 +27,6 @@ import { HomeBanner } from "@/components/HomeBanner";
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): { tab?: string } => typeof search['tab'] === 'string' ? { tab: search['tab'] } : {},
-  loader: ({ context }) => context.queryClient.ensureQueryData(liveQuotesOptions()),
   errorComponent: () => <AppShell><p>Prices could not load. Please refresh.</p></AppShell>,
   notFoundComponent: () => <AppShell><p>Page not found.</p></AppShell>,
   head: () => ({
@@ -62,14 +60,15 @@ const PANEL = "rounded-2xl border border-gold-line bg-panel-gradient";
 
 // Other Home sections remain unchanged; only Market Overview is live.
 function Index() {
-  useSuspenseQuery(liveQuotesOptions());
   const { status } = useWallet();
   const enabled = status === 'connected';
   const quotes = useBinanceLiveQuotes(enabled);
+  const quotesLoading = useLiveQuotesLoading(enabled);
   const tab = parseHomeTab(Route.useSearch().tab);
-  const { data: history = {} } = useMarketHistory(enabled);
-  const { data: listedAt = {}, isFetching: listingLoading } = useListingDates(enabled && tab === 'New Listing');
+  const { data: history = {}, isLoading: historyLoading } = useMarketHistory(enabled);
+  const { data: listedAt = {}, isLoading: listingLoading } = useListingDates(enabled && tab === 'New Listing');
   const coins = homeMarkets(quotes, tab, listedAt);
+  const rowsLoading = coins.length === 0 && (quotesLoading || listingLoading);
 
   return (
     <AppShell>
@@ -123,17 +122,24 @@ function Index() {
                   <span className="block truncate text-sm leading-tight font-bold">{coin.coin}</span>
                   <span className="block truncate text-xs leading-tight text-muted-foreground">{coin.name}</span>
                 </span>
-                <span className="text-right text-xs font-semibold tabular-nums sm:text-sm">{coin.price === "—" ? "—" : `$${coin.price}`}</span>
-                <span className={`text-right text-[11px] font-semibold tabular-nums ${!Number.isFinite(coin.change) ? 'text-muted-foreground' : coin.change < 0 ? 'text-trade-down' : 'text-success'}`}>{formatChange(coin.change)}</span>
-                <Sparkline prices={[...(history[coin.symbol] ?? []), ...(quotes[coin.symbol] ? [quotes[coin.symbol]!.price] : [])]} change={coin.change} className="col-start-3 col-end-5 ml-auto h-4 w-12" />
+                <span className="text-right text-xs font-semibold tabular-nums sm:text-sm">{quotesLoading ? <span className="gv-shimmer h-3 w-16" /> : coin.price === "—" ? "—" : `$${coin.price}`}</span>
+                <span className={`text-right text-[11px] font-semibold tabular-nums ${!Number.isFinite(coin.change) ? 'text-muted-foreground' : coin.change < 0 ? 'text-trade-down' : 'text-success'}`}>{quotesLoading ? <span className="gv-shimmer h-3 w-10" /> : formatChange(coin.change)}</span>
+                {historyLoading ? <span className="gv-shimmer col-start-3 col-end-5 ml-auto h-4 w-12" /> : <Sparkline prices={[...(history[coin.symbol] ?? []), ...(quotes[coin.symbol] ? [quotes[coin.symbol]!.price] : [])]} change={coin.change} className="col-start-3 col-end-5 ml-auto h-4 w-12" />}
+              </li>
+            ))}
+            {rowsLoading && Array.from({ length: 5 }, (_, i) => (
+              <li key={i} aria-hidden="true" className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2.5">
+                <span className="gv-shimmer size-8 rounded-full" />
+                <span className="gv-shimmer h-8 w-20" />
+                <span className="gv-shimmer h-8 w-28" />
               </li>
             ))}
           </ul>
-          {coins.length === 0 && <p className="px-3.5 py-5 text-center text-sm text-muted-foreground">{tab === 'New Listing' && listingLoading ? 'Loading listings…' : tab === 'Gainers' ? 'No gainers right now.' : tab === 'Losers' ? 'No losers right now.' : 'Market data unavailable.'}</p>}
+          {coins.length === 0 && !rowsLoading && <p className="px-3.5 py-5 text-center text-sm text-muted-foreground">{tab === 'Gainers' ? 'No gainers right now.' : tab === 'Losers' ? 'No losers right now.' : 'Market data unavailable.'}</p>}
         </section>
 
         <button type="button" className="block w-full transition-transform active:scale-[0.99]">
-          <img
+          <AppImage
             src={welcomeBonus.url}
             alt="Welcome Bonus 100%. Get up to 100% bonus on your first deposit. Claim now."
             width={830}

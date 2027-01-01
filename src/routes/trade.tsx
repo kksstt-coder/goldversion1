@@ -19,6 +19,10 @@ export const Route = createFileRoute("/trade")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [
+      { rel: "preconnect", href: "https://s3.tradingview.com" },
+      { rel: "preconnect", href: "https://www.tradingview-widget.com" },
+    ],
   }),
   component: TradePage,
 });
