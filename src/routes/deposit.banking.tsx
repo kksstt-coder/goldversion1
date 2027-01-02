@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BANKS, DEPOSIT_ACCOUNT, validateAmount, validateSlip } from "@/lib/deposit";
+import { BANKS, depositAccountFor, usdtToMmk, validateAmount, validateSlip } from "@/lib/deposit";
 
 export const Route = createFileRoute("/deposit/banking")({
   head: () => ({
@@ -127,9 +127,12 @@ function DepositPage() {
   const [slip, setSlip] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const account = depositAccountFor(bank);
+  const mmk = usdtToMmk(amount);
+
   const copyAccount = async () => {
     try {
-      await navigator.clipboard.writeText(DEPOSIT_ACCOUNT.number.replace(/\s/g, ""));
+      await navigator.clipboard.writeText((account?.number ?? "").replace(/\s/g, ""));
       toast.success("Account number copied");
     } catch {
       toast.error("Could not copy. Please copy it manually.");
@@ -234,34 +237,46 @@ function DepositPage() {
               title="Account Details"
               subtitle="Use the following bank account to make your deposit."
             >
-              <div className="dp-field-surface flex h-[66px] items-center rounded-[11px] border border-border pr-[5px] pl-[10px]">
-                <AyaLogo />
-                <div className="ml-[10px] shrink-0 text-center">
-                  <p className="text-[14.5px] leading-[1.2] font-semibold text-foreground">
-                    {DEPOSIT_ACCOUNT.bank}
-                  </p>
-                  <p className="mt-[3px] text-[6.5px] text-foreground">{DEPOSIT_ACCOUNT.tagline}</p>
+              {account ? (
+                <div className="dp-field-surface flex h-[66px] items-center rounded-[11px] border border-border pr-[5px] pl-[10px]">
+                  {account.bank === "AYA Bank" ? (
+                    <AyaLogo />
+                  ) : (
+                    <BankIcon className="size-[37px] shrink-0 text-gold" />
+                  )}
+                  <div className="ml-[10px] shrink-0 text-center">
+                    <p className="text-[14.5px] leading-[1.2] font-semibold text-foreground">
+                      {account.bank}
+                    </p>
+                    <p className="mt-[3px] text-[6.5px] text-foreground">{account.tagline}</p>
+                  </div>
+                  <span className="mx-[10px] h-[44px] w-[1.5px] shrink-0 bg-gold" />
+                  <div className="min-w-0 flex-1 whitespace-nowrap">
+                    <p className="text-[7.5px] leading-[1.3] text-foreground/80">Account Name</p>
+                    <p className="text-[9px] leading-[1.4] font-semibold text-foreground">
+                      {account.name}
+                    </p>
+                    <p className="text-[7.5px] leading-[1.3] text-foreground/80">Account Number</p>
+                    <p className="text-[9.5px] leading-[1.4] font-semibold text-foreground">
+                      {account.number}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={copyAccount}
+                    className="dp-blue-btn flex h-[27px] shrink-0 items-center gap-[6px] rounded-[8px] border border-brand-blue px-[8px] text-[9.5px] font-semibold text-foreground"
+                  >
+                    <Copy className="size-[12px]" strokeWidth={2.4} />
+                    Copy
+                  </button>
                 </div>
-                <span className="mx-[10px] h-[44px] w-[1.5px] shrink-0 bg-gold" />
-                <div className="min-w-0 flex-1 whitespace-nowrap">
-                  <p className="text-[7.5px] leading-[1.3] text-foreground/80">Account Name</p>
-                  <p className="text-[9px] leading-[1.4] font-semibold text-foreground">
-                    {DEPOSIT_ACCOUNT.name}
-                  </p>
-                  <p className="text-[7.5px] leading-[1.3] text-foreground/80">Account Number</p>
-                  <p className="text-[9.5px] leading-[1.4] font-semibold text-foreground">
-                    {DEPOSIT_ACCOUNT.number}
+              ) : (
+                <div className="dp-field-surface flex h-[66px] items-center rounded-[11px] border border-border px-[12px]">
+                  <p className="text-[9.5px] leading-[1.4] text-muted-foreground">
+                    Please select your bank first to see the account details.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={copyAccount}
-                  className="dp-blue-btn flex h-[27px] shrink-0 items-center gap-[6px] rounded-[8px] border border-brand-blue px-[8px] text-[9.5px] font-semibold text-foreground"
-                >
-                  <Copy className="size-[12px]" strokeWidth={2.4} />
-                  Copy
-                </button>
-              </div>
+              )}
             </StepCard>
 
             <StepCard
@@ -273,14 +288,19 @@ function DepositPage() {
                 <CoinStack className="ml-[16px] h-[20px] w-[18px] shrink-0" />
                 <input
                   inputMode="decimal"
-                  aria-label="Deposit amount in MMK"
-                  placeholder="Enter Amount (MMK)"
+                  aria-label="Deposit amount in USDT"
+                  placeholder="Enter Amount (USDT)"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ""))}
                   className="h-full min-w-0 flex-1 bg-transparent px-[15px] text-[11.5px] text-foreground outline-hidden placeholder:text-muted-foreground"
                 />
+                {mmk && (
+                  <span className="shrink-0 pr-[10px] text-[10px] font-semibold whitespace-nowrap text-gold">
+                    = {mmk} MMK
+                  </span>
+                )}
                 <span className="flex h-full w-[46px] shrink-0 items-center justify-center border-l border-border text-[11px] font-medium text-foreground">
-                  MMK
+                  USDT
                 </span>
               </div>
             </StepCard>

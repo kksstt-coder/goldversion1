@@ -34,3 +34,4 @@
 - [ ] Confirm the Amount keyboard fit on a real iPhone in imToken (needs the user, after publishing).
 - [x] Profile list replaced by the KYC card and six look-only rows (no Log Out, no badge).
 - [x] All images stored in the repository; Trade window price ready on open; red change triangle points down; Home Market Overview rows aligned; verify on phone widths.
+- [x] Banking Deposit: account details appear only after a bank is chosen, amount entered in USDT with the MMK total shown in the same field at 6,000 per USDT (sample accounts for all six banks).
