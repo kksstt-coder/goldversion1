@@ -14,7 +14,7 @@
 - [x] Import the Earn page from GitHub in GoldVault navy and gold; Earn navigation opens it.
 - [ ] Earn plan actions and real figures (waits on the user's request)
 - [x] Import the GitHub withdrawal pages unchanged; Withdraw on Home and Profile opens them.
-- [ ] Real withdrawal submission (waits on the user's request)
+- [x] Real withdrawal submission
 - [x] Import original GitHub Deposit pages and connect Home/Profile Deposit; verify source UI and Back navigation.
 - [x] Add supplied Trade balance card artwork and verify small screens and longer amounts.
 - [x] Crypto and Banking Deposit orders are saved for the admin panel to approve.
@@ -42,5 +42,7 @@
 - [x] The same real balance on Trade, the Buy/Sell window, Withdraw (with MAX) and Earn.
 
 - [x] Match Deposit and Withdrawal colors, card edges, controls and phone fitting; verified all six pages at 320, 402, 430 and desktop widths without changing money-movement logic.
-- [ ] Real Crypto/Banking withdrawals: amount held on submit, admin approve/reject, Withdrawal list in My Orders.
-- [ ] KYC: users submit identity documents; only an approved KYC may withdraw (admin reviews it).
+- [x] Real Crypto/Banking withdrawals: amount held on submit, admin approve/reject, Withdrawal list in My Orders.
+- [x] KYC: users submit identity documents; only an approved KYC may withdraw (admin reviews it).
+- [ ] KYC review page in the separate admin project (the user must ask for it there; no withdrawal is possible until an admin can approve KYC).
+- [ ] Confirm wallet signing on real iPhone and Android imToken (needs the user).
