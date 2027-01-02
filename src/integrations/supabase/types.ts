@@ -884,7 +884,7 @@ export type Database = {
           p_method: string
           p_network?: string
           p_order_id: string
-          p_signed: boolean
+          p_signed?: boolean
           p_to_address?: string
           p_wallet_address: string
         }

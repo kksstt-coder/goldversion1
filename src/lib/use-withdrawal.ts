@@ -6,17 +6,14 @@ import { toast } from "sonner";
 import { kycBlock } from "./kyc";
 import { kycStatusQuery } from "./kyc-query";
 import { useWallet } from "./wallet-context";
-import { withdrawalMessage, type WithdrawalRequest } from "./withdrawal";
+import type { WithdrawalRequest } from "./withdrawal";
 import { submitWithdrawal } from "./withdrawal.functions";
 
-type Details = Pick<WithdrawalRequest, "amount" | "fee" | "destination"> & {
-  /** Set only when the owner chose to go on after imToken could not sign. */
-  unsigned?: true;
-};
+type Details = Pick<WithdrawalRequest, "amount" | "fee" | "destination">;
 
-/** Signs the request in imToken, then sends it; `onDone` runs once the order is recorded. */
+/** Sends the withdrawal request; `onDone` runs once the order is recorded. */
 export function useWithdrawal(onDone: () => void) {
-  const { address, signMessage } = useWallet();
+  const { address } = useWallet();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: kyc } = useQuery(kycStatusQuery(address));
@@ -25,31 +22,16 @@ export function useWithdrawal(onDone: () => void) {
   const last = useRef<{ key: string; id: string } | null>(null);
 
   const mutation = useMutation({
-    mutationFn: async ({ unsigned, ...details }: Details) => {
+    mutationFn: async (details: Details) => {
       if (!address) return { ok: false as const, message: "Please connect your wallet." };
       const key = JSON.stringify([address, details]);
       if (last.current?.key !== key) last.current = { key, id: crypto.randomUUID() };
       const request = { walletAddress: address, requestId: last.current.id, ...details };
-      if (unsigned) return send({ data: { request, signature: null } });
-      const signed = await signMessage(withdrawalMessage(request));
-      if (!signed.ok) return signed;
-      return send({ data: { request, signature: signed.signature } });
+      return send({ data: { request } });
     },
-    onSuccess: (result, details) => {
+    onSuccess: (result) => {
       if (!result.ok) {
-        const canContinue = "canContinueUnsigned" in result && result.canContinueUnsigned;
-        toast.error(
-          result.message,
-          canContinue
-            ? {
-                duration: 20_000,
-                action: {
-                  label: "Continue",
-                  onClick: () => mutation.mutate({ ...details, unsigned: true }),
-                },
-              }
-            : undefined,
-        );
+        toast.error(result.message);
         return;
       }
       last.current = null;

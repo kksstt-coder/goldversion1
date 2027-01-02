@@ -1,11 +1,10 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { isSignedByTronWallet, isTronChecksumValid } from "./tron-signature";
+import { isTronChecksumValid } from "./tron-signature";
 import {
   DEFAULT_TERMS,
   validateWithdrawalAddress,
   WITHDRAWAL_NETWORKS,
   withdrawalFee,
-  withdrawalMessage,
   withdrawalOrderId,
   withdrawalReceive,
   type WithdrawalNetwork,
@@ -24,7 +23,6 @@ const ORDER_ERRORS: Record<string, string> = {
   DAILY_LIMIT: "Daily withdrawal limit reached.",
   DAILY_COUNT: "Daily withdrawal count reached. Please try again tomorrow.",
   KYC_REQUIRED: "Please complete KYC verification before withdrawing.",
-  SIGNATURE_REQUIRED: "This account needs a wallet signature to withdraw. Please update imToken.",
   NO_ACCOUNT: "Account not found. Please reconnect your wallet.",
 };
 
@@ -94,21 +92,9 @@ export async function readWithdrawalOptions(): Promise<WithdrawalOptions> {
   return (await readSettings()).options;
 }
 
-/**
- * Records a pending withdrawal and holds its amount, only for an account with an approved KYC.
- * An address is public, so an order without the wallet's signature is flagged for the admin.
- */
-export async function createWithdrawal(
-  request: WithdrawalRequest,
-  signature: string | null,
-): Promise<WithdrawalResult> {
+/** Records a pending withdrawal and holds its amount, only for an account with an approved KYC. */
+export async function createWithdrawal(request: WithdrawalRequest): Promise<WithdrawalResult> {
   try {
-    if (
-      signature !== null &&
-      !isSignedByTronWallet(withdrawalMessage(request), signature, request.walletAddress)
-    )
-      return fail("The wallet signature could not be verified. Please try again.");
-
     const { options, dailyLimit, dailyCount } = await readSettings();
     const to = request.destination;
     const terms =
@@ -137,7 +123,7 @@ export async function createWithdrawal(
       p_method: to.method,
       p_amount: request.amount,
       p_fee: request.fee,
-      p_signed: signature !== null,
+      p_signed: false,
       ...(to.method === "crypto"
         ? { p_network: to.network, p_to_address: to.address }
         : {

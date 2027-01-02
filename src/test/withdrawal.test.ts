@@ -1,8 +1,5 @@
-import { secp256k1 } from "@noble/curves/secp256k1";
-import { bytesToHex } from "@noble/hashes/utils";
-import { utils } from "tronweb";
 import { describe, expect, it } from "vitest";
-import { isSignedByTronWallet, isTronChecksumValid, tronAddressOf } from "@/lib/tron-signature";
+import { isTronChecksumValid } from "@/lib/tron-signature";
 import { kycBlock } from "@/lib/kyc";
 import { withdrawalStatus } from "@/lib/wallet-activity";
 import { networkFromQr } from "@/lib/wallet-qr";
@@ -10,9 +7,7 @@ import {
   DEFAULT_TERMS,
   validateWithdrawalAddress,
   validateWithdrawalAmount,
-  withdrawalMessage,
   withdrawalReceive,
-  type WithdrawalRequest,
 } from "@/lib/withdrawal";
 
 const EVM = "0x7aC4e19B52dF08a63E1c9D4b7F20A5e8C36d1B94";
@@ -49,35 +44,6 @@ describe("withdrawal address", () => {
   it("detects a mistyped TRON address", () => {
     expect(isTronChecksumValid(TRON)).toBe(true);
     expect(isTronChecksumValid(TRON.replace("JjW3", "JjW4"))).toBe(false);
-  });
-});
-
-describe("withdrawal signature", () => {
-  const key = secp256k1.utils.randomPrivateKey();
-  const wallet = tronAddressOf(secp256k1.getPublicKey(key, false));
-  const request: WithdrawalRequest = {
-    walletAddress: wallet,
-    requestId: "9b2f5a52-3c1e-4b7e-9f65-0d8b7a1c2e3f",
-    amount: 100,
-    fee: 2,
-    destination: {
-      method: "banking",
-      bankName: "ကမ္ဘောဇဘဏ်",
-      accountNumber: "123456",
-      accountHolder: "Mg Mg",
-    },
-  };
-  // Signed by TronWeb itself, the library behind imToken's signMessageV2.
-  const signature = utils.message.signMessage(withdrawalMessage(request), bytesToHex(key));
-
-  it("accepts the account owner's signature", () => {
-    expect(isSignedByTronWallet(withdrawalMessage(request), signature, wallet)).toBe(true);
-  });
-  it("refuses another account or a changed amount", () => {
-    expect(isSignedByTronWallet(withdrawalMessage(request), signature, TRON)).toBe(false);
-    expect(
-      isSignedByTronWallet(withdrawalMessage({ ...request, amount: 101 }), signature, wallet),
-    ).toBe(false);
   });
 });
 

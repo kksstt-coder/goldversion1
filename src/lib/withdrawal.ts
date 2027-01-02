@@ -76,25 +76,6 @@ export type WithdrawalRequest = {
   destination: WithdrawalDestination;
 };
 
-/** What the owner reads and signs in imToken; the server rebuilds it to check the signature. */
-export function withdrawalMessage(request: WithdrawalRequest): string {
-  const to = request.destination;
-  return [
-    "GoldVault withdrawal request",
-    `Amount: ${request.amount} USD`,
-    `Fee: ${request.fee} USD`,
-    ...(to.method === "crypto"
-      ? [`Network: ${to.network}`, `To: ${to.address}`]
-      : [
-          `Bank: ${to.bankName}`,
-          `Account number: ${to.accountNumber}`,
-          `Account name: ${to.accountHolder}`,
-        ]),
-    `Account: ${request.walletAddress}`,
-    `Request: ${request.requestId}`,
-  ].join("\n");
-}
-
-/** One order per signed request, so sending the same request again cannot withdraw twice. */
+/** One order per request, so sending the same request again cannot withdraw twice. */
 export const withdrawalOrderId = (requestId: string) =>
   `WD${requestId.replace(/-/g, "").slice(-14).toUpperCase()}`;

@@ -1,8 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { validateSlip } from "./deposit";
 import { imageType } from "./image-type";
-import { kycMessage, needsBack, type KycDetails, type KycStatus } from "./kyc";
-import { isSignedByTronWallet } from "./tron-signature";
+import type { KycDetails, KycStatus } from "./kyc";
 
 export type KycResult = { ok: true } | { ok: false; message: string };
 const fail = (message: string): KycResult => ({ ok: false, message });
@@ -36,19 +35,11 @@ export async function readKycStatus(walletAddress: string): Promise<KycStatus> {
 }
 
 export async function createKyc(
-  input: KycDetails & { signature: string | null; front: File; back: File | null; selfie: File },
+  input: KycDetails & { front: File; back: File },
 ): Promise<KycResult> {
   const uploaded: string[] = [];
   const bucket = supabaseAdmin.storage.from("kyc-documents");
   try {
-    if (
-      input.signature &&
-      !isSignedByTronWallet(kycMessage(input), input.signature, input.walletAddress)
-    )
-      return fail("The wallet signature could not be verified. Please try again.");
-    if (needsBack(input.documentType) && !input.back)
-      return fail("Please add the back of your document.");
-
     const profileId = await findProfileId(input.walletAddress);
     if (profileId === null) return fail("Account not found. Please reconnect your wallet.");
     const status = await readKycStatus(input.walletAddress);
@@ -66,23 +57,21 @@ export async function createKyc(
       return path;
     };
     const front = await save("front", input.front);
-    const back =
-      needsBack(input.documentType) && input.back ? await save("back", input.back) : null;
-    const selfie = await save("selfie", input.selfie);
-    if (!front || !selfie || (needsBack(input.documentType) && !back)) {
+    const back = await save("back", input.back);
+    if (!front || !back) {
       if (uploaded.length > 0) await bucket.remove(uploaded);
       return fail("Please use JPG or PNG photos up to 5MB.");
     }
 
     const { error } = await supabaseAdmin.from("kyc_submissions").insert({
       profile_id: profileId,
-      full_name: input.fullName,
+      full_name: "",
       document_type: input.documentType,
-      document_number: input.documentNumber,
+      document_number: "",
       front_path: front,
       back_path: back,
-      selfie_path: selfie,
-      wallet_signed: input.signature !== null,
+      selfie_path: "",
+      wallet_signed: false,
     });
     // The photos stay: a repeated request uses the same paths as the one that was recorded.
     if (error?.code === "23505") return fail("Your KYC was already submitted.");

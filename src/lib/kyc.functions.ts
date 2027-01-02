@@ -4,26 +4,13 @@ import { KYC_DOCUMENT_TYPES } from "./kyc";
 import { TRON_WALLET_ADDRESS_PATTERN } from "./wallet-account";
 
 const walletAddress = z.string().regex(TRON_WALLET_ADDRESS_PATTERN);
-const line = z
-  .string()
-  .min(1)
-  .max(100)
-  .regex(/^[^\r\n]+$/);
 
 const input = z.object({
   walletAddress,
   requestId: z.string().uuid(),
-  signature: z
-    .string()
-    .regex(/^(0x)?[0-9a-fA-F]{130}$/)
-    .nullable()
-    .default(null),
-  fullName: line,
   documentType: z.enum(KYC_DOCUMENT_TYPES),
-  documentNumber: line,
   front: z.instanceof(File),
-  back: z.instanceof(File).nullable().default(null),
-  selfie: z.instanceof(File),
+  back: z.instanceof(File),
 });
 
 export const getKycStatus = createServerFn({ method: "POST" })

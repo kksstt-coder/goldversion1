@@ -2,11 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Camera, Check, ChevronLeft, Clock, Info, Send, ShieldCheck, XCircle } from "lucide-react";
+import { Camera, Check, ChevronDown, ChevronLeft, Clock, Info, Send, ShieldCheck, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { DepositBack, DepositFrame } from "@/components/DepositFrame";
 import bgUrl from "@/assets/notifications-background.webp";
-import { KYC_DOCUMENTS, kycMessage, needsBack, type KycDocument, type KycStatus } from "@/lib/kyc";
+import { KYC_DOCUMENTS, type KycDocument, type KycStatus } from "@/lib/kyc";
 import { kycStatusQuery } from "@/lib/kyc-query";
 import { submitKyc } from "@/lib/kyc.functions";
 import { shrinkPhoto } from "@/lib/shrink-photo";
@@ -97,55 +97,33 @@ function StatusCard({ status }: { status: Extract<KycStatus, "pending" | "approv
   );
 }
 
-type Photos = Partial<Record<"front" | "back" | "selfie", File>>;
+type Photos = Partial<Record<"front" | "back", File>>;
 
 function KycForm({ rejected }: { rejected: boolean }) {
-  const { address, signMessage } = useWallet();
+  const { address } = useWallet();
   const queryClient = useQueryClient();
   const send = useServerFn(submitKyc);
-  const [fullName, setFullName] = useState("");
   const [documentType, setDocumentType] = useState<KycDocument>("nrc");
-  const [documentNumber, setDocumentNumber] = useState("");
   const [photos, setPhotos] = useState<Photos>({});
   const requestId = useRef<string | null>(null);
 
   const submit = useMutation({
-    mutationFn: async ({ unsigned }: { unsigned: boolean }) => {
-      const { front, back, selfie } = photos;
-      if (!address || !front || !selfie)
+    mutationFn: async () => {
+      const { front, back } = photos;
+      if (!address || !front || !back)
         return { ok: false as const, message: "Please add all photos." };
       requestId.current ??= crypto.randomUUID();
-      const details = {
-        walletAddress: address,
-        requestId: requestId.current,
-        fullName: fullName.trim(),
-        documentType,
-        documentNumber: documentNumber.trim(),
-      };
       const data = new FormData();
-      for (const [key, value] of Object.entries(details)) data.set(key, value);
-      if (!unsigned) {
-        const signed = await signMessage(kycMessage(details));
-        if (!signed.ok) return signed;
-        data.set("signature", signed.signature);
-      }
+      data.set("walletAddress", address);
+      data.set("requestId", requestId.current);
+      data.set("documentType", documentType);
       data.set("front", front);
-      if (needsBack(documentType) && back) data.set("back", back);
-      data.set("selfie", selfie);
+      data.set("back", back);
       return send({ data });
     },
     onSuccess: (result) => {
       if (!result.ok) {
-        const canContinue = "canContinueUnsigned" in result && result.canContinueUnsigned;
-        toast.error(
-          result.message,
-          canContinue
-            ? {
-                duration: 20_000,
-                action: { label: "Continue", onClick: () => submit.mutate({ unsigned: true }) },
-              }
-            : undefined,
-        );
+        toast.error(result.message);
       } else {
         toast.success("KYC submitted. Waiting for approval.");
       }
@@ -157,22 +135,16 @@ function KycForm({ rejected }: { rejected: boolean }) {
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (submit.isPending) return;
-    const error = !fullName.trim()
-      ? "Please enter your full name."
-      : !documentNumber.trim()
-        ? "Please enter your document number."
-        : !photos.front
-          ? "Please add the front of your document."
-          : needsBack(documentType) && !photos.back
-            ? "Please add the back of your document."
-            : !photos.selfie
-              ? "Please add a selfie holding your document."
-              : null;
+    const error = !photos.front
+      ? "Please add the front of your document."
+      : !photos.back
+        ? "Please add the back of your document."
+        : null;
     if (error) {
       toast.error(error);
       return;
     }
-    submit.mutate({ unsigned: false });
+    submit.mutate();
   };
 
   const photo = (key: keyof Photos, label: string) => (
@@ -200,60 +172,36 @@ function KycForm({ rejected }: { rejected: boolean }) {
             </p>
           </div>
           <div className="flex flex-col gap-[12px] px-[10px] pt-[12px] pb-[14px]">
-            <TextField
-              id="full-name"
-              label="Full Name"
-              placeholder="Enter your name as on your document"
-              value={fullName}
-              onChange={setFullName}
-            />
             <div>
-              <p id="document-type" className="pl-1 text-[13.5px] font-medium">
+              <label htmlFor="document-type" className="pl-1 text-[13.5px] font-medium">
                 Document Type <span className="text-destructive">*</span>
-              </p>
-              <div
-                role="radiogroup"
-                aria-labelledby="document-type"
-                className="mt-1.5 grid grid-cols-3 gap-2"
-              >
-                {KYC_DOCUMENTS.map(({ value, label }) => {
-                  const selected = value === documentType;
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => {
-                        setDocumentType(value);
-                        // Document photos belong to the type they were taken for.
-                        if (!selected) setPhotos(({ selfie }) => (selfie ? { selfie } : {}));
-                      }}
-                      className={`dp-field-surface relative flex h-[40px] min-w-0 items-center justify-center rounded-[10px] px-1 text-[11.5px] font-medium ${selected ? "border-[1.5px] border-gold" : "border border-border"}`}
-                    >
+              </label>
+              <div className="relative mt-1.5">
+                <select
+                  id="document-type"
+                  value={documentType}
+                  onChange={(event) => {
+                    setDocumentType(event.target.value as KycDocument);
+                    setPhotos({});
+                  }}
+                  className="dp-field-surface h-[44px] w-full appearance-none rounded-[10px] border border-border px-[12px] pr-9 text-[15px] font-medium text-foreground outline-hidden focus:border-gold"
+                >
+                  {KYC_DOCUMENTS.map(({ value, label }) => (
+                    <option key={value} value={value} className="bg-navy-deep text-foreground">
                       {label}
-                      {selected ? (
-                        <span className="absolute -top-[5px] -right-[5px] flex size-[15px] items-center justify-center rounded-full bg-gold text-on-gold">
-                          <Check className="size-[10px]" strokeWidth={3.5} aria-hidden="true" />
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gold"
+                  aria-hidden="true"
+                />
               </div>
             </div>
-            <TextField
-              id="document-number"
-              label="Document Number"
-              placeholder="Enter your document number"
-              value={documentNumber}
-              onChange={setDocumentNumber}
-            />
-            <div className={`grid gap-2 ${needsBack(documentType) ? "grid-cols-2" : ""}`}>
-              {photo("front", needsBack(documentType) ? "Front Photo" : "Passport Photo Page")}
-              {needsBack(documentType) ? photo("back", "Back Photo") : null}
+            <div className="grid grid-cols-2 gap-2">
+              {photo("front", "Front Photo")}
+              {photo("back", "Back Photo")}
             </div>
-            {photo("selfie", "Selfie Holding Document")}
           </div>
         </section>
         <button
@@ -265,38 +213,6 @@ function KycForm({ rejected }: { rejected: boolean }) {
         </button>
       </fieldset>
     </form>
-  );
-}
-
-function TextField({
-  id,
-  label,
-  placeholder,
-  value,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  placeholder: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className="pl-1 text-[13.5px] font-medium">
-        {label} <span className="text-destructive">*</span>
-      </label>
-      <input
-        id={id}
-        type="text"
-        value={value}
-        maxLength={100}
-        autoComplete="off"
-        placeholder={placeholder}
-        onChange={(event) => onChange(event.target.value)}
-        className="dp-field-surface mt-1.5 h-[40px] w-full min-w-0 rounded-[10px] border border-border px-[10px] text-[16px] text-foreground outline-hidden placeholder:text-[14px] placeholder:text-muted-foreground focus:border-gold"
-      />
-    </div>
   );
 }
 
@@ -325,7 +241,7 @@ function PhotoField({
     }
   };
   return (
-    <label className="dp-field-surface flex h-[84px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed border-gold px-2 text-center focus-within:outline-2 focus-within:outline-gold">
+    <label className="dp-field-surface flex h-[112px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-gold px-2 text-center focus-within:outline-2 focus-within:outline-gold">
       <input
         type="file"
         accept="image/jpeg,image/png"
