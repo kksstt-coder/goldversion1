@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AppImage } from "@/components/AppImage";
-import welcomeBonus from "@/assets/welcome-bonus.webp.asset.json";
+import welcomeBonus from "@/assets/welcome-bonus.webp";
 import { AppShell } from "@/components/AppShell";
 import { NetworkWarning } from "@/components/ConnectedWallet";
 import { HomeBanner } from "@/components/HomeBanner";
@@ -56,6 +56,9 @@ const ACTIVITY = [{ title: "Deposit Success", amount: "+100.00 USDT", time: "2 m
 
 const QUICK_CLASS =
   "flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-gold-line bg-panel-gradient px-1 py-3 text-[11px] font-semibold transition-colors active:border-primary";
+// Fixed figure columns keep the chart, price and change aligned from row to row.
+const COIN_ROW =
+  "grid grid-cols-[2rem_minmax(0,1fr)_2.5rem_4.5rem_3.25rem] items-center gap-2 px-3 py-2.5 sm:grid-cols-[2rem_minmax(0,1fr)_5rem_6rem_4rem]";
 const PANEL = "rounded-2xl border border-gold-line bg-panel-gradient";
 
 // Other Home sections remain unchanged; only Market Overview is live.
@@ -115,23 +118,25 @@ function Index() {
               <li
                 key={coin.symbol}
                 data-testid="home-market-row"
-                className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 px-3 py-2.5"
+                className={COIN_ROW}
               >
                 <CoinLogo coin={coin.coin} className="size-8" />
                 <span className="min-w-0">
                   <span className="block truncate text-sm leading-tight font-bold">{coin.coin}</span>
                   <span className="block truncate text-xs leading-tight text-muted-foreground">{coin.name}</span>
                 </span>
+                {historyLoading ? <span className="gv-shimmer h-5 w-full" /> : <Sparkline prices={[...(history[coin.symbol] ?? []), ...(quotes[coin.symbol] ? [quotes[coin.symbol]!.price] : [])]} change={coin.change} className="h-5 w-full" />}
                 <span className="text-right text-xs font-semibold tabular-nums sm:text-sm">{quotesLoading ? <span className="gv-shimmer h-3 w-16" /> : coin.price === "—" ? "—" : `$${coin.price}`}</span>
                 <span className={`text-right text-[11px] font-semibold tabular-nums ${!Number.isFinite(coin.change) ? 'text-muted-foreground' : coin.change < 0 ? 'text-trade-down' : 'text-success'}`}>{quotesLoading ? <span className="gv-shimmer h-3 w-10" /> : formatChange(coin.change)}</span>
-                {historyLoading ? <span className="gv-shimmer col-start-3 col-end-5 ml-auto h-4 w-12" /> : <Sparkline prices={[...(history[coin.symbol] ?? []), ...(quotes[coin.symbol] ? [quotes[coin.symbol]!.price] : [])]} change={coin.change} className="col-start-3 col-end-5 ml-auto h-4 w-12" />}
               </li>
             ))}
             {rowsLoading && Array.from({ length: 5 }, (_, i) => (
-              <li key={i} aria-hidden="true" className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2.5">
+              <li key={i} aria-hidden="true" className={COIN_ROW}>
                 <span className="gv-shimmer size-8 rounded-full" />
-                <span className="gv-shimmer h-8 w-20" />
-                <span className="gv-shimmer h-8 w-28" />
+                <span className="gv-shimmer h-8 w-full max-w-20" />
+                <span className="gv-shimmer h-5 w-full" />
+                <span className="gv-shimmer h-3 w-full" />
+                <span className="gv-shimmer h-3 w-full" />
               </li>
             ))}
           </ul>
@@ -140,7 +145,7 @@ function Index() {
 
         <button type="button" className="block w-full transition-transform active:scale-[0.99]">
           <AppImage
-            src={welcomeBonus.url}
+            src={welcomeBonus}
             alt="Welcome Bonus 100%. Get up to 100% bonus on your first deposit. Claim now."
             width={830}
             height={187}

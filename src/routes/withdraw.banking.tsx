@@ -17,8 +17,8 @@ import {
 } from "lucide-react";
 
 import { AppImage } from "@/components/AppImage";
-import bankAsset from "@/assets/withdraw-bank.webp.asset.json";
-import frameAsset from "@/assets/withdraw-frame.webp.asset.json";
+import bankAsset from "@/assets/withdraw-bank.webp";
+import frameAsset from "@/assets/withdraw-frame.webp";
 
 export const Route = createFileRoute("/withdraw/banking")({
   head: () => ({
@@ -60,7 +60,7 @@ function BankingWithdrawal() {
       <div className="deposit-theme flex min-h-dvh justify-center bg-navy-deep">
         <main className="relative flex min-h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-background text-foreground">
           <AppImage
-            src={frameAsset.url}
+            src={frameAsset}
             alt=""
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 h-full w-full object-fill"
@@ -84,7 +84,7 @@ function BankingWithdrawal() {
             {/* Balance */}
             <section className="mt-3 grid h-[82px] grid-cols-[auto_1px_minmax(0,1fr)] items-center gap-4 rounded-[22px] border border-border dp-field-surface px-5">
               <AppImage
-                src={bankAsset.url}
+                src={bankAsset}
                 alt=""
                 width={1536}
                 height={1024}

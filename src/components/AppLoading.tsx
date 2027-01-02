@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import logo from "@/assets/goldvault-logo.webp.asset.json";
+import logo from "@/assets/goldvault-logo.webp";
 import { waitForInitialAssets } from "@/lib/app-ready";
 import { hasSavedWalletSession } from "@/lib/use-imtoken-wallet";
 import { useWallet } from "@/lib/wallet-context";
@@ -35,7 +35,7 @@ export function BootScreen() {
         if (phase === "leaving" && event.target === event.currentTarget) setPhase("done");
       }}
     >
-      <img src={logo.url} alt="" width={553} height={132} fetchPriority="high" className="gv-boot-logo" />
+      <img src={logo} alt="" width={553} height={132} fetchPriority="high" className="gv-boot-logo" />
       <span className="gv-boot-track" aria-hidden="true"><span /></span>
       <span className="sr-only">Loading GoldVault Exchange</span>
     </div>

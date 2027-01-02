@@ -6,8 +6,8 @@ import { GoldVaultLogo } from "@/components/GoldVaultLogo";
 import { WalletPanel } from "@/components/WalletPanel";
 import { useWallet } from "@/lib/wallet-context";
 import { AppImage } from "@/components/AppImage";
-import connectBackground from "@/assets/wallet-connect-background.webp.asset.json";
-import connectLogo from "@/assets/goldvault-connect-logo.webp.asset.json";
+import connectBackground from "@/assets/wallet-connect-background.webp";
+import connectLogo from "@/assets/goldvault-connect-logo.webp";
 
 /** Shared brand header used by standard pages and the imported Market screen. */
 export function AppHeader() {
@@ -46,7 +46,7 @@ export function AppShell({
       <main className="wallet-connect-page">
         <AppImage
           className="wallet-connect-background"
-          src={connectBackground.url}
+          src={connectBackground}
           alt=""
           width={768}
           height={1365}
@@ -55,7 +55,7 @@ export function AppShell({
         <div className="wallet-connect-content">
           <header className="wallet-connect-brand">
             <AppImage
-              src={connectLogo.url}
+              src={connectLogo}
               alt="GoldVault Exchange"
               width={1920}
               height={640}

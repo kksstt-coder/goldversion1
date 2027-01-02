@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Bitcoin, Check, ChevronLeft, ChevronRight, Headset } from "lucide-react";
 
 import { AppImage } from "@/components/AppImage";
-import walletAsset from "@/assets/withdraw-wallet.webp.asset.json";
-import bankAsset from "@/assets/withdraw-bank.webp.asset.json";
-import frameAsset from "@/assets/withdraw-frame.webp.asset.json";
+import walletAsset from "@/assets/withdraw-wallet.webp";
+import bankAsset from "@/assets/withdraw-bank.webp";
+import frameAsset from "@/assets/withdraw-frame.webp";
 
 export const Route = createFileRoute("/withdraw/")({
   head: () => ({
@@ -42,7 +42,7 @@ function Index() {
       <div className="deposit-theme flex min-h-dvh justify-center bg-navy-deep">
         <main className="relative flex min-h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-background text-foreground">
           <AppImage
-            src={frameAsset.url}
+            src={frameAsset}
             alt=""
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 h-full w-full object-fill"
@@ -74,7 +74,7 @@ function Index() {
             </header>
 
             <AppImage
-              src={walletAsset.url}
+              src={walletAsset}
               alt="Wallet with a gold coin"
               width={1536}
               height={1024}
@@ -100,7 +100,7 @@ function Index() {
                 subtitle="Withdraw to your bank account"
                 icon={
                   <AppImage
-                    src={bankAsset.url}
+                    src={bankAsset}
                     alt=""
                     width={1536}
                     height={1024}

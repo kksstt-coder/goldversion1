@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TetherGoldOrder } from '@/components/tether-gold-order';
 import { TRADE_MARKETS } from '@/lib/trading-chart';
 
-const mocks = vi.hoisted(() => ({ toast: vi.fn(), quotes: {} as Record<string, { price: number; change: number; changeAmount: number }> }));
-vi.mock('@/lib/use-binance-live-quotes', () => ({ useBinanceLiveQuotes: () => mocks.quotes }));
+const mocks = vi.hoisted(() => ({ toast: vi.fn(), enabled: vi.fn(), quotes: {} as Record<string, { price: number; change: number; changeAmount: number }> }));
+vi.mock('@/lib/use-binance-live-quotes', () => ({ useBinanceLiveQuotes: (enabled: boolean) => { mocks.enabled(enabled); return mocks.quotes; } }));
 
 vi.mock('sonner', () => ({ toast: { error: mocks.toast } }));
 
@@ -30,6 +30,11 @@ function openOrder(side: 'Buy' | 'Sell' = 'Buy') {
 }
 
 describe('golden countdown order window', () => {
+  it('requests live prices before Buy or Sell is pressed', () => {
+    renderOrder();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(mocks.enabled).toHaveBeenLastCalledWith(true);
+  });
   it('opens the supplied setup window from Buy', () => {
     renderOrder();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

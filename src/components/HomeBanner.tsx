@@ -1,14 +1,14 @@
 import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { AppImage } from "@/components/AppImage";
-import anniversary from "@/assets/home-slide-13th.webp.asset.json";
-import crypto from "@/assets/home-slide-crypto-trading.webp.asset.json";
-import gold from "@/assets/home-slide-gold-trade.webp.asset.json";
+import anniversary from "@/assets/home-slide-13th.webp";
+import crypto from "@/assets/home-slide-crypto-trading.webp";
+import gold from "@/assets/home-slide-gold-trade.webp";
 
 const SLIDES = [
-  { src: anniversary.url, height: 458, alt: "GoldVault Exchange 13th anniversary. 13 years of trust and excellence. Start trading." },
-  { src: gold.url, height: 474, alt: "Gold Trade. Trade gold, grow wealth. Start trading." },
-  { src: crypto.url, height: 388, alt: "Unlock the power of crypto trading. Trade, invest, earn more. Start trading." },
+  { src: anniversary, height: 458, alt: "GoldVault Exchange 13th anniversary. 13 years of trust and excellence. Start trading." },
+  { src: gold, height: 474, alt: "Gold Trade. Trade gold, grow wealth. Start trading." },
+  { src: crypto, height: 388, alt: "Unlock the power of crypto trading. Trade, invest, earn more. Start trading." },
 ];
 
 /** Swipeable promotional banners. Moves only when the visitor swipes or taps a dot. */

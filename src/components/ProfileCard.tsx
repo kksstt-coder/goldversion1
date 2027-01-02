@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CalendarDays, Check, Coins, Copy, Crown, User, Wallet } from "lucide-react";
 import { AppImage } from "@/components/AppImage";
-import cardBg from "@/assets/profile-card-background.webp.asset.json";
+import cardBg from "@/assets/profile-card-background.webp";
 import { useWallet } from "@/lib/wallet-context";
 
 function shortAddress(address: string) {
@@ -30,7 +30,7 @@ export function ProfileCard() {
       className="relative isolate flex aspect-[1080/529] flex-col justify-between overflow-hidden rounded-[5.5%/11.3%] bg-ink p-2.5 shadow-gold min-[390px]:p-3.5"
     >
       <AppImage
-        src={cardBg.url}
+        src={cardBg}
         alt=""
         width={1080}
         height={529}

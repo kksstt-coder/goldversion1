@@ -5,10 +5,8 @@ import { Check, ChevronLeft, CloudUpload, Copy, Headset, Send, ShieldCheck } fro
 import { toast } from "sonner";
 
 import { AppImage } from "@/components/AppImage";
-import bgUrlAsset from "@/assets/notifications-background.webp.asset.json";
-const bgUrl = bgUrlAsset.url;
-import slipUrlAsset from "@/assets/payment-slip.webp.asset.json";
-const slipUrl = slipUrlAsset.url;
+import bgUrl from "@/assets/notifications-background.webp";
+import slipUrl from "@/assets/payment-slip.webp";
 import {
   Select,
   SelectContent,

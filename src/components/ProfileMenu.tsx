@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { AppImage } from "@/components/AppImage";
-import kycBg from "@/assets/kyc-card-background.webp.asset.json";
+import kycBg from "@/assets/kyc-card-background.webp";
 
 const GOLD = "url(#profile-menu-gold)";
 const CUTOUT = "var(--navy-deep)";
@@ -103,7 +103,7 @@ export function ProfileMenu() {
         className="relative isolate grid aspect-[1200/243] grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5 overflow-hidden rounded-[4.6%/22.8%] bg-ink pr-[3.2%] pl-[24%] shadow-[0_0_14px_-2px_var(--gold-line)]"
       >
         <AppImage
-          src={kycBg.url}
+          src={kycBg}
           alt=""
           width={1200}
           height={243}

@@ -4,12 +4,9 @@ import { Bitcoin, Check, ChevronLeft, ChevronRight, Headset } from "lucide-react
 import { useState } from "react";
 
 import { AppImage } from "@/components/AppImage";
-import bankUrlAsset from "@/assets/withdraw-bank.webp.asset.json";
-const bankUrl = bankUrlAsset.url;
-import walletUrlAsset from "@/assets/deposit-wallet.webp.asset.json";
-const walletUrl = walletUrlAsset.url;
-import wavesUrlAsset from "@/assets/withdraw-frame.webp.asset.json";
-const wavesUrl = wavesUrlAsset.url;
+import bankUrl from "@/assets/withdraw-bank.webp";
+import walletUrl from "@/assets/deposit-wallet.webp";
+import wavesUrl from "@/assets/withdraw-frame.webp";
 
 export const Route = createFileRoute("/deposit/")({
   head: () => ({

@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 
 import { type LiveQuote } from "@/lib/live-quotes";
 import { AppImage } from "@/components/AppImage";
-import background from "@/assets/market-background.webp.asset.json";
+import background from "@/assets/market-background.webp";
 import {
   CATEGORIES,
   quotedInstruments,
@@ -98,13 +98,13 @@ export function MarketScreen({
           {/* The artwork is pinned to the top and to the bottom, so its globe and waves keep their shape on any screen height. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
             <AppImage
-              src={background.url}
+              src={background}
               alt=""
               fetchPriority="high"
               className="absolute inset-x-0 top-0 w-full [mask-image:linear-gradient(to_bottom,black_38%,transparent_52%)]"
             />
             <AppImage
-              src={background.url}
+              src={background}
               alt=""
               className="absolute inset-x-0 bottom-0 w-full [mask-image:linear-gradient(to_bottom,transparent_62%,black_78%)]"
             />

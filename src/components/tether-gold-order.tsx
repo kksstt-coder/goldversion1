@@ -64,7 +64,8 @@ export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProp
   const hostRef = useRef<HTMLDivElement | null>(null);
   const touchY = useRef(0);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const quotes = useBinanceLiveQuotes(open);
+  // Priced from the moment Trade opens, so the window never waits for its first quote.
+  const quotes = useBinanceLiveQuotes(true);
   const quote = quotes[market.id];
   const amount = clampAmount(amountText === '' ? undefined : Number(amountText));
   const assetTitle = market.id === 'XAUTUSD' ? 'Tether Gold' : market.label;

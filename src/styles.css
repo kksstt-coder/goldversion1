@@ -1196,6 +1196,7 @@ color:var(--foreground);
 .gt-asset-price span { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 6px; color: var(--gt-success); font-size: 13px; line-height: 1.2; }
 .gt-asset-price span.gt-change-negative { color: var(--gt-negative); }
 .gt-asset-price i { width: 10px; height: 8px; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.gt-asset-price .gt-change-negative i { transform: rotate(180deg); }
 .gt-divider { height: 1px; margin-top: 12px; background: var(--gt-line); }
 .gt-time-title { margin: 14px 0 12px; font-size: 17px; font-weight: 400; line-height: 1.3; }
 .gt-time-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }

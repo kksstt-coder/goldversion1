@@ -1,13 +1,13 @@
 import { ArrowRight, Check, Loader2, LockKeyhole, Smartphone, Wallet } from "lucide-react";
 import { useWallet } from "@/lib/wallet-context";
 import { AppImage } from "@/components/AppImage";
-import walletArt from "@/assets/gold-tron-wallet.webp.asset.json";
+import walletArt from "@/assets/gold-tron-wallet.webp";
 
 export function WalletPanel() {
   const { status, error, isMobile, connect, openInImToken } = useWallet();
   return (
     <section className="wallet-connect-panel" aria-labelledby="wallet-heading">
-      <AppImage src={walletArt.url} alt="" width={1536} height={1024} className="wallet-connect-art" />
+      <AppImage src={walletArt} alt="" width={1536} height={1024} className="wallet-connect-art" />
       <h1 id="wallet-heading" className="wallet-connect-heading">
         Connect <span>Wallet</span>
       </h1>

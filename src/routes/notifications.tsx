@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, Settings } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AppImage } from "@/components/AppImage";
-import background from "@/assets/notifications-background.webp.asset.json";
+import background from "@/assets/notifications-background.webp";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { deleteAllNotifications, markAllRead } from "@/lib/notification-actions";
@@ -37,7 +37,7 @@ function Index() {
   return (
     <AppShell bare><main className="notification-page">
       <div className="notification-screen">
-        <AppImage className="page-art" src={background.url} alt="" width={1024} height={1536} fetchPriority="high" />
+        <AppImage className="page-art" src={background} alt="" width={1024} height={1536} fetchPriority="high" />
         <div className="screen-content">
           <header className="screen-header">
             <button className="round-control" aria-label="Go back" onClick={() => { if (router.history.canGoBack()) router.history.back(); else void navigate({ to: "/" }); }}><ChevronLeft /></button>

@@ -16,11 +16,11 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { AppImage } from "@/components/AppImage";
-import heroArt from "@/assets/earn-growth-coins.webp.asset.json";
-import diamondArt from "@/assets/earn-plan-diamond.webp.asset.json";
-import goldArt from "@/assets/earn-plan-gold.webp.asset.json";
-import royalArt from "@/assets/earn-plan-royal.webp.asset.json";
-import giftArt from "@/assets/earn-reward-gift.webp.asset.json";
+import heroArt from "@/assets/earn-growth-coins.webp";
+import diamondArt from "@/assets/earn-plan-diamond.webp";
+import goldArt from "@/assets/earn-plan-gold.webp";
+import royalArt from "@/assets/earn-plan-royal.webp";
+import giftArt from "@/assets/earn-reward-gift.webp";
 
 export const Route = createFileRoute("/earn")({
   head: () => ({
@@ -55,7 +55,7 @@ const plans: Plan[] = [
     dailyReturn: "2.0%",
     duration: "30 Days",
     minInvestment: "$50",
-    image: royalArt.url,
+    image: royalArt,
     popular: true,
   },
   {
@@ -63,14 +63,14 @@ const plans: Plan[] = [
     dailyReturn: "1.8%",
     duration: "45 Days",
     minInvestment: "$100",
-    image: diamondArt.url,
+    image: diamondArt,
   },
   {
     name: "Gold Plan",
     dailyReturn: "1.5%",
     duration: "60 Days",
     minInvestment: "$200",
-    image: goldArt.url,
+    image: goldArt,
   },
 ];
 
@@ -99,7 +99,7 @@ function Hero() {
   return (
     <section className="earn-panel relative flex min-h-[132px] overflow-hidden rounded-3xl">
       <AppImage
-        src={heroArt.url}
+        src={heroArt}
         alt="Gold coins, a rising chart and a growing seedling"
         width={1200}
         height={675}
@@ -286,7 +286,7 @@ function WhyChoose() {
   return (
     <section className="earn-panel relative overflow-hidden rounded-3xl">
       <AppImage
-        src={giftArt.url}
+        src={giftArt}
         alt=""
         width={1000}
         height={563}

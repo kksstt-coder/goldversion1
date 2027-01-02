@@ -16,10 +16,8 @@ import { QRCodeSVG } from "qrcode.react";
 import { useState, type ReactNode } from "react";
 
 import { AppImage } from "@/components/AppImage";
-import bgUrlAsset from "@/assets/notifications-background.webp.asset.json";
-const bgUrl = bgUrlAsset.url;
-import walletUrlAsset from "@/assets/deposit-wallet.webp.asset.json";
-const walletUrl = walletUrlAsset.url;
+import bgUrl from "@/assets/notifications-background.webp";
+import walletUrl from "@/assets/deposit-wallet.webp";
 
 const title = "Deposit Crypto — USDT";
 const description = "Send USDT to your wallet address and submit your deposit order.";
