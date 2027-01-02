@@ -17,7 +17,8 @@
 - [ ] Real withdrawal submission (waits on the user's request)
 - [x] Import original GitHub Deposit pages and connect Home/Profile Deposit; verify source UI and Back navigation.
 - [x] Add supplied Trade balance card artwork and verify small screens and longer amounts.
-- [ ] Real deposit accounts and order submission (needs real account details and the user’s request).
+- [x] Crypto and Banking Deposit orders are saved for the admin panel to approve.
+- [ ] Real receiving bank accounts and crypto addresses (the owner adds them in the admin panel's Deposit Setting; samples show until then).
 - [x] Replace the header TRON Mainnet label with a notification bell.
 - [ ] Restore the shared header on Market without changing its imported screen.
 - [ ] Unify platform and Withdrawal styling/fitting to Banking Deposit; keep Buy/Sell window unchanged.

@@ -33,9 +33,9 @@ export async function readDepositOptions(): Promise<DepositOptions> {
       .order("id"),
     supabaseAdmin.from("app_settings").select("value").eq("key", "deposit").maybeSingle(),
   ]);
-  const error = banks.error ?? wallets.error ?? settings.error;
-  if (error) {
-    console.error("[Deposit] Could not read deposit settings:", error.message);
+  if (banks.error || wallets.error || settings.error) {
+    const error = banks.error ?? wallets.error ?? settings.error;
+    console.error("[Deposit] Could not read deposit settings:", error?.message);
     throw new Error("Deposit details could not be loaded.");
   }
 
