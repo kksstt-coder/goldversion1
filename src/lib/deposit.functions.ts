@@ -27,6 +27,7 @@ const bankingInput = z.object({
   requestId: z.string().uuid(),
   bankId: z.string().min(1).max(60),
   accountNumber: z.string().min(1).max(60),
+  currency: z.string().min(1).max(10),
   rate: z.coerce.number().positive(),
   amount,
   slip: z.instanceof(File),

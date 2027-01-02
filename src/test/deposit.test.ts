@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  bankRate,
+  formatTransfer,
   normalizeTxId,
   SAMPLE_BANKS,
-  usdtToMmk,
   USDT_TO_MMK_RATE,
   validateAmount,
   validateLimits,
@@ -30,19 +31,31 @@ describe("deposit amount rule", () => {
   });
 });
 
-describe("USDT to MMK conversion", () => {
-  it("uses the 6,000 rate and separates thousands", () => {
+describe("amount to transfer in the bank's currency", () => {
+  const mmk = { rate: USDT_TO_MMK_RATE, rounding: 2 };
+
+  it("uses the 6,000 rate for MMK and separates thousands", () => {
     expect(USDT_TO_MMK_RATE).toBe(6000);
-    expect(usdtToMmk("50")).toBe("300,000");
-    expect(usdtToMmk("1,500")).toBe("9,000,000");
-    expect(usdtToMmk("0.5")).toBe("3,000");
-    expect(usdtToMmk("1.234")).toBe("7,404");
+    expect(formatTransfer("50", mmk)).toBe("300,000");
+    expect(formatTransfer("1,500", mmk)).toBe("9,000,000");
+    expect(formatTransfer("1.234", mmk)).toBe("7,404");
+  });
+
+  it("uses the rate and rounding set on each bank", () => {
+    expect(formatTransfer("50", { rate: 35, rounding: 2 })).toBe("1,750");
+    expect(formatTransfer("50.5", { rate: 1.35, rounding: 2 })).toBe("68.18");
+    expect(formatTransfer("50.5", { rate: 1.35, rounding: 0 })).toBe("68");
   });
 
   it("shows nothing for an empty or invalid amount", () => {
-    expect(usdtToMmk("")).toBeNull();
-    expect(usdtToMmk("0")).toBeNull();
-    expect(usdtToMmk("abc")).toBeNull();
+    for (const raw of ["", "0", "abc"]) expect(formatTransfer(raw, mmk)).toBeNull();
+  });
+
+  it("never applies the MMK rate to another currency", () => {
+    expect(bankRate("MMK", null)).toBe(6000);
+    expect(bankRate("MMK", 5800)).toBe(5800);
+    expect(bankRate("THB", 35)).toBe(35);
+    expect(bankRate("THB", null)).toBeNull();
   });
 });
 

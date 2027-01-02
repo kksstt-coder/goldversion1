@@ -16,7 +16,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { mmkAmount, parseAmount, usdtToMmk, validateLimits, validateSlip } from "@/lib/deposit";
+import {
+  formatTransfer,
+  parseAmount,
+  transferAmount,
+  validateLimits,
+  validateSlip,
+} from "@/lib/deposit";
 import { depositOptionsQuery } from "@/lib/deposit-query";
 import { submitBankingDeposit } from "@/lib/deposit.functions";
 import { useWallet } from "@/lib/wallet-context";
@@ -145,7 +151,7 @@ function DepositPage() {
   const request = useRef({ form: "", id: "" });
 
   const account = options.banks.find((b) => b.id === bank) ?? null;
-  const mmk = usdtToMmk(amount, account?.rate);
+  const transfer = account ? formatTransfer(amount, account) : null;
 
   const submit = useMutation({
     mutationFn: submitOrder,
@@ -173,10 +179,10 @@ function DepositPage() {
     }
   };
 
-  const copyMmk = async () => {
-    if (!mmk) return;
+  const copyTransfer = async () => {
+    if (!transfer) return;
     try {
-      await navigator.clipboard.writeText(mmk.replace(/,/g, ""));
+      await navigator.clipboard.writeText(transfer.replace(/,/g, ""));
       toast.success("Amount copied");
     } catch {
       toast.error("Could not copy. Please copy it manually.");
@@ -211,7 +217,7 @@ function DepositPage() {
       toast.error("Please enter a valid amount.");
       return;
     }
-    const limit = validateLimits(mmkAmount(value, account.rate), account, "MMK");
+    const limit = validateLimits(transferAmount(value, account), account, account.currency);
     if (limit) {
       toast.error(limit);
       return;
@@ -230,6 +236,7 @@ function DepositPage() {
     data.set("requestId", request.current.id);
     data.set("bankId", account.id);
     data.set("accountNumber", account.number);
+    data.set("currency", account.currency);
     data.set("rate", String(account.rate));
     data.set("amount", amount);
     data.set("slip", slip);
@@ -367,20 +374,20 @@ function DepositPage() {
                   USDT
                 </span>
               </div>
-              {mmk && (
+              {account && transfer && (
                 <div className="dp-field-surface mt-[8px] flex min-h-[44px] items-center justify-between gap-[10px] rounded-[10px] border border-border py-[6px] pr-[6px] pl-[12px]">
                   <div className="min-w-0 flex-1">
                     <p className="text-[8px] leading-[1.3] text-foreground/80">
                       Amount to transfer
                     </p>
                     <p className="truncate text-[12px] leading-[1.35] font-semibold text-gold">
-                      {mmk} MMK
+                      {transfer} {account.currency}
                     </p>
                   </div>
                   <button
                     type="button"
                     aria-label="Copy amount to transfer"
-                    onClick={copyMmk}
+                    onClick={copyTransfer}
                     className="dp-blue-btn flex h-[27px] shrink-0 items-center gap-[6px] rounded-[8px] border border-brand-blue px-[8px] text-[9.5px] font-semibold text-foreground"
                   >
                     <Copy className="size-[12px]" strokeWidth={2.4} />

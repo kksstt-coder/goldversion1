@@ -1,11 +1,11 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
+  bankRate,
   DEPOSIT_NETWORKS,
-  mmkAmount,
   normalizeTxId,
   SAMPLE_BANKS,
   SAMPLE_WALLETS,
-  USDT_TO_MMK_RATE,
+  transferAmount,
   validateLimits,
   validateSlip,
   type DepositNetwork,
@@ -49,18 +49,26 @@ export async function readDepositOptions(): Promise<DepositOptions> {
         ? []
         : banks.data.length === 0
           ? SAMPLE_BANKS
-          : banks.data
-              .filter((row) => row.active && row.currency === "MMK")
-              .map((row) => ({
-                id: String(row.id),
-                bank: row.bankName,
-                tagline: row.tagline,
-                name: row.accountName,
-                number: row.accountNumber.replace(/(.{4})(?=.)/g, "$1 "),
-                rate: row.exchange_rate ?? USDT_TO_MMK_RATE,
-                min: row.min,
-                max: row.max,
-              })),
+          : banks.data.flatMap((row) => {
+              const currency = row.currency.trim().toUpperCase();
+              const rate = bankRate(currency, row.exchange_rate);
+              if (!row.active || !currency || rate === null) return [];
+              return [
+                {
+                  id: String(row.id),
+                  bank: row.bankName,
+                  tagline: row.tagline,
+                  name: row.accountName,
+                  number: row.accountNumber.replace(/(.{4})(?=.)/g, "$1 "),
+                  country: row.country,
+                  currency,
+                  rate,
+                  rounding: row.rounding,
+                  min: row.min,
+                  max: row.max,
+                },
+              ];
+            }),
     wallets:
       general["cryptoEnabled"] === false
         ? []
@@ -132,6 +140,7 @@ export async function createBankingDeposit(input: {
   requestId: string;
   bankId: string;
   accountNumber: string;
+  currency: string;
   rate: number;
   amount: number;
   slip: File;
@@ -143,10 +152,15 @@ export async function createBankingDeposit(input: {
     if (!type || slipError) return fail(slipError ?? TRY_AGAIN);
 
     const bank = (await readDepositOptions()).banks.find((b) => b.id === input.bankId);
-    if (!bank || bank.number !== input.accountNumber || bank.rate !== input.rate)
+    if (
+      !bank ||
+      bank.number !== input.accountNumber ||
+      bank.currency !== input.currency ||
+      bank.rate !== input.rate
+    )
       return fail(CHANGED);
-    const mmk = mmkAmount(input.amount, bank.rate);
-    const limit = validateLimits(mmk, bank, "MMK");
+    const local = transferAmount(input.amount, bank);
+    const limit = validateLimits(local, bank, bank.currency);
     if (limit) return fail(limit);
     const profileId = await findProfileId(input.walletAddress);
     if (profileId === null) return fail("Account not found. Please reconnect your wallet.");
@@ -176,11 +190,12 @@ export async function createBankingDeposit(input: {
       profile_id: profileId,
       orderId,
       method: "banking",
-      coin: "MMK",
-      amount: mmk,
+      coin: bank.currency,
+      amount: local,
       usd_amount: input.amount,
-      local_currency: "MMK",
-      local_amount: mmk,
+      local_currency: bank.currency,
+      local_amount: local,
+      country: bank.country,
       exchange_rate: bank.rate,
       bankName: bank.bank,
       toAddress: bank.number.replace(/\s/g, ""),

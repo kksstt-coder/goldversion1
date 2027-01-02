@@ -7,9 +7,14 @@ export type DepositBank = {
   tagline: string;
   name: string;
   number: string;
-  /** MMK for 1 USDT. */
+  country: string;
+  /** The currency the customer sends, such as MMK, THB or SGD. */
+  currency: string;
+  /** Bank currency for 1 USDT. */
   rate: number;
-  /** Limits in MMK; null when none are set. */
+  /** Decimals the amount to transfer is rounded to. */
+  rounding: number;
+  /** Limits in the bank's currency; null when none are set. */
   min: number | null;
   max: number | null;
 };
@@ -27,8 +32,14 @@ export type DepositWallet = {
 
 export type DepositOptions = { banks: DepositBank[]; wallets: DepositWallet[] };
 
-/** 1 USDT = 6,000 MMK (user-set rate), used when a bank has no rate of its own. */
+/** 1 USDT = 6,000 MMK (user-set rate), used when an MMK bank has no rate of its own. */
 export const USDT_TO_MMK_RATE = 6000;
+
+/** The rate to charge; null when the bank must stay hidden because its currency has no rate. */
+export function bankRate(currency: string, rate: number | null): number | null {
+  if (rate !== null && rate > 0) return rate;
+  return currency === "MMK" ? USDT_TO_MMK_RATE : null;
+}
 
 const sampleBank = (bank: string, tagline: string, number: string): DepositBank => ({
   id: `sample-${bank}`,
@@ -36,7 +47,10 @@ const sampleBank = (bank: string, tagline: string, number: string): DepositBank 
   tagline,
   name: "Trading Platform Co., Ltd.",
   number,
+  country: "Myanmar",
+  currency: "MMK",
   rate: USDT_TO_MMK_RATE,
+  rounding: 2,
   min: null,
   max: null,
 });
@@ -76,17 +90,21 @@ export function parseAmount(raw: string): number | null {
   return value > 0 ? value : null;
 }
 
-export function mmkAmount(usdt: number, rate: number): number {
-  return Math.round(usdt * rate * 100) / 100;
+type Conversion = Pick<DepositBank, "rate" | "rounding">;
+
+/** What to send in the bank's currency for a USDT amount. */
+export function transferAmount(usdt: number, { rate, rounding }: Conversion): number {
+  const factor = 10 ** rounding;
+  return Math.round(Number((usdt * rate * factor).toPrecision(15))) / factor;
 }
 
-const formatNumber = (value: number) =>
-  new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value);
+const formatNumber = (value: number, decimals = 2) =>
+  new Intl.NumberFormat("en-US", { maximumFractionDigits: decimals }).format(value);
 
-/** MMK to send for a USDT amount, thousands-separated; null when the amount is not valid. */
-export function usdtToMmk(raw: string, rate = USDT_TO_MMK_RATE): string | null {
+/** Amount to send, thousands-separated; null when the USDT amount is not valid. */
+export function formatTransfer(raw: string, bank: Conversion): string | null {
   const value = parseAmount(raw);
-  return value === null ? null : formatNumber(mmkAmount(value, rate));
+  return value === null ? null : formatNumber(transferAmount(value, bank), bank.rounding);
 }
 
 /** Returns an error message, or null when the amount is inside the limits. */
