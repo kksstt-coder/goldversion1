@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX deposit_orders_txid_once_idx ON public.deposit_orders (network, lower(txid)) WHERE method = 'crypto' AND txid <> '' AND status <> 'rejected';
+CREATE UNIQUE INDEX deposit_orders_proof_once_idx ON public.deposit_orders (proof_path) WHERE proof_path IS NOT NULL;

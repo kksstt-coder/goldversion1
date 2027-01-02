@@ -1,70 +1,112 @@
 export const MAX_SLIP_BYTES = 5 * 1024 * 1024;
 export const SLIP_TYPES = ["image/jpeg", "image/png"];
 
-export const BANKS = ["AYA Bank", "KBZ Bank", "CB Bank", "Yoma Bank", "MAB Bank", "AGD Bank"];
-
-export type DepositAccount = {
+export type DepositBank = {
+  id: string;
   bank: string;
   tagline: string;
   name: string;
   number: string;
+  /** MMK for 1 USDT. */
+  rate: number;
+  /** Limits in MMK; null when none are set. */
+  min: number | null;
+  max: number | null;
 };
 
-/** Sample receiving accounts, one per bank in BANKS. */
-export const DEPOSIT_ACCOUNTS: Record<string, DepositAccount> = {
-  "AYA Bank": {
-    bank: "AYA Bank",
-    tagline: "Your Trusted Bank",
-    name: "Trading Platform Co., Ltd.",
-    number: "1234 5678 9012",
-  },
-  "KBZ Bank": {
-    bank: "KBZ Bank",
-    tagline: "The Bank for All",
-    name: "Trading Platform Co., Ltd.",
-    number: "2234 5678 9013",
-  },
-  "CB Bank": {
-    bank: "CB Bank",
-    tagline: "Change for the Better",
-    name: "Trading Platform Co., Ltd.",
-    number: "3234 5678 9014",
-  },
-  "Yoma Bank": {
-    bank: "Yoma Bank",
-    tagline: "We Know Value",
-    name: "Trading Platform Co., Ltd.",
-    number: "4234 5678 9015",
-  },
-  "MAB Bank": {
-    bank: "MAB Bank",
-    tagline: "Myanmar's Global Bank",
-    name: "Trading Platform Co., Ltd.",
-    number: "5234 5678 9016",
-  },
-  "AGD Bank": {
-    bank: "AGD Bank",
-    tagline: "Your Trusted Partner",
-    name: "Trading Platform Co., Ltd.",
-    number: "6234 5678 9017",
-  },
+export const DEPOSIT_NETWORKS = ["TRC20", "ERC20", "BEP20"] as const;
+export type DepositNetwork = (typeof DEPOSIT_NETWORKS)[number];
+
+export type DepositWallet = {
+  network: DepositNetwork;
+  address: string;
+  /** Limits in USDT; null when none are set. */
+  min: number | null;
+  max: number | null;
 };
 
-/** 1 USDT = 6,000 MMK (user-set rate). */
+export type DepositOptions = { banks: DepositBank[]; wallets: DepositWallet[] };
+
+/** 1 USDT = 6,000 MMK (user-set rate), used when a bank has no rate of its own. */
 export const USDT_TO_MMK_RATE = 6000;
 
-/** The receiving account for a selected bank, or null before one is chosen. */
-export function depositAccountFor(bank: string): DepositAccount | null {
-  return DEPOSIT_ACCOUNTS[bank] ?? null;
+const sampleBank = (bank: string, tagline: string, number: string): DepositBank => ({
+  id: `sample-${bank}`,
+  bank,
+  tagline,
+  name: "Trading Platform Co., Ltd.",
+  number,
+  rate: USDT_TO_MMK_RATE,
+  min: null,
+  max: null,
+});
+
+/** Sample receiving accounts, shown only while the admin panel has none. */
+export const SAMPLE_BANKS: DepositBank[] = [
+  sampleBank("AYA Bank", "Your Trusted Bank", "1234 5678 9012"),
+  sampleBank("KBZ Bank", "The Bank for All", "2234 5678 9013"),
+  sampleBank("CB Bank", "Change for the Better", "3234 5678 9014"),
+  sampleBank("Yoma Bank", "We Know Value", "4234 5678 9015"),
+  sampleBank("MAB Bank", "Myanmar's Global Bank", "5234 5678 9016"),
+  sampleBank("AGD Bank", "Your Trusted Partner", "6234 5678 9017"),
+];
+
+/** Sample addresses, shown only while the admin panel has none. */
+export const SAMPLE_WALLETS: DepositWallet[] = [
+  { network: "TRC20", address: "TQ8f7h2K9vG4jzPqLmY6sD3kFh6eZ1mN2p", min: null, max: null },
+  {
+    network: "ERC20",
+    address: "0x7aC4e19B52dF08a63E1c9D4b7F20A5e8C36d1B94",
+    min: null,
+    max: null,
+  },
+  {
+    network: "BEP20",
+    address: "0x3E9b61F4a8D27c05B1e6A93f4C8d02E7b5A1f6D8",
+    min: null,
+    max: null,
+  },
+];
+
+/** The typed amount as a number; null unless it is positive with at most 6 decimals. */
+export function parseAmount(raw: string): number | null {
+  const text = raw.replace(/,/g, "").trim();
+  if (!/^(\d{1,12}(\.\d{0,6})?|\.\d{1,6})$/.test(text)) return null;
+  const value = Number(text);
+  return value > 0 ? value : null;
 }
 
-/** MMK to send for a USDT amount, thousands-separated; null when the amount is not a positive number. */
-export function usdtToMmk(raw: string): string | null {
-  const value = Number(raw.replace(/,/g, "").trim());
-  if (!raw.trim() || !Number.isFinite(value) || value <= 0) return null;
-  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(
-    value * USDT_TO_MMK_RATE,
-  );
+export function mmkAmount(usdt: number, rate: number): number {
+  return Math.round(usdt * rate * 100) / 100;
+}
+
+const formatNumber = (value: number) =>
+  new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value);
+
+/** MMK to send for a USDT amount, thousands-separated; null when the amount is not valid. */
+export function usdtToMmk(raw: string, rate = USDT_TO_MMK_RATE): string | null {
+  const value = parseAmount(raw);
+  return value === null ? null : formatNumber(mmkAmount(value, rate));
+}
+
+/** Returns an error message, or null when the amount is inside the limits. */
+export function validateLimits(
+  value: number,
+  limits: { min: number | null; max: number | null },
+  currency: string,
+): string | null {
+  if (limits.min !== null && value < limits.min)
+    return `Minimum deposit is ${formatNumber(limits.min)} ${currency}.`;
+  if (limits.max !== null && value > limits.max)
+    return `Maximum deposit is ${formatNumber(limits.max)} ${currency}.`;
+  return null;
+}
+
+/** The transaction hash in one fixed form, or null when it is not a hash of that network. */
+export function normalizeTxId(network: DepositNetwork, raw: string): string | null {
+  const hash = raw.trim().toLowerCase().replace(/^0x/, "");
+  if (!/^[0-9a-f]{64}$/.test(hash)) return null;
+  return network === "TRC20" ? hash : `0x${hash}`;
 }
 
 /** Returns an error message, or null when the slip is acceptable (JPG/PNG, max 5MB). */
@@ -76,7 +118,5 @@ export function validateSlip(file: { type: string; size: number }): string | nul
 
 /** Returns an error message, or null when the amount is a positive number. */
 export function validateAmount(raw: string): string | null {
-  const value = Number(raw.replace(/,/g, "").trim());
-  if (!raw.trim() || !Number.isFinite(value) || value <= 0) return "Please enter a valid amount.";
-  return null;
+  return parseAmount(raw) === null ? "Please enter a valid amount." : null;
 }

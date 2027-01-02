@@ -13,11 +13,18 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { useState, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 
 import { AppImage } from "@/components/AppImage";
 import bgUrl from "@/assets/notifications-background.webp";
 import walletUrl from "@/assets/deposit-wallet.webp";
+import { normalizeTxId, parseAmount, validateLimits, type DepositNetwork } from "@/lib/deposit";
+import { depositOptionsQuery } from "@/lib/deposit-query";
+import { submitCryptoDeposit } from "@/lib/deposit.functions";
+import { useWallet } from "@/lib/wallet-context";
 
 const title = "Deposit Crypto — USDT";
 const description = "Send USDT to your wallet address and submit your deposit order.";
@@ -33,6 +40,12 @@ export const Route = createFileRoute("/deposit/crypto")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(depositOptionsQuery()),
+  errorComponent: () => (
+    <DepositFrame>
+      <p>Deposit details could not load. Please refresh.</p>
+    </DepositFrame>
+  ),
   component: CryptoDepositPage,
 });
 
@@ -63,14 +76,11 @@ function BnbMark() {
   );
 }
 
-// Sample addresses: replace with the real wallet address for each network.
-const networks = [
-  { id: "TRC20", address: "TQ8f7h2K9vG4jzPqLmY6sD3kFh6eZ1mN2p", Mark: TetherMark },
-  { id: "ERC20", address: "0x7aC4e19B52dF08a63E1c9D4b7F20A5e8C36d1B94", Mark: EthereumMark },
-  { id: "BEP20", address: "0x3E9b61F4a8D27c05B1e6A93f4C8d02E7b5A1f6D8", Mark: BnbMark },
-] as const;
-
-type NetworkId = (typeof networks)[number]["id"];
+const networkMarks: Record<DepositNetwork, () => ReactNode> = {
+  TRC20: TetherMark,
+  ERC20: EthereumMark,
+  BEP20: BnbMark,
+};
 
 function StepCard({
   step,
@@ -106,10 +116,50 @@ function StepCard({
 }
 
 function CryptoDepositPage() {
-  const [networkId, setNetworkId] = useState<NetworkId>("TRC20");
+  const { data: options } = useSuspenseQuery(depositOptionsQuery());
+  const { address: walletAddress } = useWallet();
+  const submitOrder = useServerFn(submitCryptoDeposit);
+  const [chosen, setChosen] = useState<DepositNetwork>("TRC20");
   const [amount, setAmount] = useState("");
   const [txId, setTxId] = useState("");
-  const address = networks.find((n) => n.id === networkId)?.address ?? "";
+  const wallet = options.wallets.find((w) => w.network === chosen) ?? options.wallets[0];
+  const address = wallet?.address ?? "";
+
+  const submit = useMutation({
+    mutationFn: submitOrder,
+    onSuccess: (result) => {
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      toast.success(`Deposit order ${result.orderId} submitted. Waiting for confirmation.`);
+      setAmount("");
+      setTxId("");
+    },
+    onError: () => toast.error("Could not submit your deposit. Please try again."),
+  });
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (submit.isPending) return;
+    if (!wallet || !walletAddress) {
+      toast.error("Crypto deposit is not available right now.");
+      return;
+    }
+    const value = parseAmount(amount);
+    const error =
+      value === null
+        ? "Please enter a valid amount."
+        : (validateLimits(value, wallet, "USDT") ??
+          (normalizeTxId(wallet.network, txId)
+            ? null
+            : "Please enter a valid Transaction ID (TxID)."));
+    if (error) {
+      toast.error(error);
+      return;
+    }
+    submit.mutate({ data: { walletAddress, network: wallet.network, address, amount, txId } });
+  };
 
   return (
     <DepositFrame>
@@ -155,7 +205,7 @@ function CryptoDepositPage() {
             </div>
           </div>
 
-          <form className="flex flex-col gap-[11px]" onSubmit={(event) => event.preventDefault()}>
+          <form className="flex flex-col gap-[11px]" onSubmit={onSubmit}>
             <StepCard
               step={1}
               title="Select Network"
@@ -163,15 +213,16 @@ function CryptoDepositPage() {
               gold
             >
               <div role="radiogroup" aria-label="Network" className="grid grid-cols-3 gap-[8px]">
-                {networks.map(({ id, Mark }) => {
-                  const active = id === networkId;
+                {options.wallets.map(({ network: id }) => {
+                  const Mark = networkMarks[id];
+                  const active = id === wallet?.network;
                   return (
                     <button
                       key={id}
                       type="button"
                       role="radio"
                       aria-checked={active}
-                      onClick={() => setNetworkId(id)}
+                      onClick={() => setChosen(id)}
                       className={`dp-field-surface relative flex h-[40px] items-center justify-center gap-[6px] rounded-[10px] text-[11.5px] font-medium text-foreground ${
                         active ? "border-[1.5px] border-gold" : "border border-border"
                       }`}
@@ -260,10 +311,11 @@ function CryptoDepositPage() {
 
             <button
               type="submit"
+              disabled={submit.isPending}
               className="dp-gold-surface mx-[3px] mt-[1px] flex h-[44px] items-center justify-center gap-[8px] rounded-full text-[14px] font-bold text-on-gold transition-transform active:scale-[0.98]"
             >
               <Send className="size-[18px] fill-on-gold" strokeWidth={2} />
-              Submit Order
+              {submit.isPending ? "Submitting…" : "Submit Order"}
             </button>
 
             <p className="mt-[4px] flex items-center justify-center gap-[5px] text-[8px] text-foreground/90">

@@ -2,6 +2,8 @@ import { DepositFrame, DepositBack } from "@/components/DepositFrame";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { Check, ChevronLeft, CloudUpload, Copy, Headset, Send, ShieldCheck } from "lucide-react";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
 import { AppImage } from "@/components/AppImage";
@@ -14,7 +16,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BANKS, depositAccountFor, usdtToMmk, validateAmount, validateSlip } from "@/lib/deposit";
+import { mmkAmount, parseAmount, usdtToMmk, validateLimits, validateSlip } from "@/lib/deposit";
+import { depositOptionsQuery } from "@/lib/deposit-query";
+import { submitBankingDeposit } from "@/lib/deposit.functions";
+import { useWallet } from "@/lib/wallet-context";
 
 export const Route = createFileRoute("/deposit/banking")({
   head: () => ({
@@ -35,6 +40,12 @@ export const Route = createFileRoute("/deposit/banking")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(depositOptionsQuery()),
+  errorComponent: () => (
+    <DepositFrame>
+      <p>Deposit details could not load. Please refresh.</p>
+    </DepositFrame>
+  ),
   component: DepositPage,
 });
 
@@ -122,13 +133,36 @@ function AyaLogo() {
 }
 
 function DepositPage() {
+  const { data: options } = useSuspenseQuery(depositOptionsQuery());
+  const { address: walletAddress } = useWallet();
+  const submitOrder = useServerFn(submitBankingDeposit);
   const [bank, setBank] = useState("");
   const [amount, setAmount] = useState("");
   const [slip, setSlip] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const account = depositAccountFor(bank);
-  const mmk = usdtToMmk(amount);
+  // One id per filled-in form, so pressing Submit again after a lost reply adds no second order.
+  const request = useRef({ form: "", id: "" });
+
+  const account = options.banks.find((b) => b.id === bank) ?? null;
+  const mmk = usdtToMmk(amount, account?.rate);
+
+  const submit = useMutation({
+    mutationFn: submitOrder,
+    onSuccess: (result) => {
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      toast.success(`Deposit order ${result.orderId} submitted. Waiting for confirmation.`);
+      request.current = { form: "", id: "" };
+      setBank("");
+      setAmount("");
+      setSlip(null);
+      if (fileRef.current) fileRef.current.value = "";
+    },
+    onError: () => toast.error("Could not submit your deposit. Please try again."),
+  });
 
   const copyAccount = async () => {
     try {
@@ -163,18 +197,43 @@ function DepositPage() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const error = !bank
-      ? "Please select your bank."
-      : (validateAmount(amount) ?? (slip ? null : "Please upload your payment slip."));
-    if (error) {
-      toast.error(error);
+    if (submit.isPending) return;
+    if (options.banks.length === 0 || !walletAddress) {
+      toast.error("Banking deposit is not available right now.");
       return;
     }
-    toast("Demo only. No deposit order was submitted.");
-    setBank("");
-    setAmount("");
-    setSlip(null);
-    if (fileRef.current) fileRef.current.value = "";
+    if (!account) {
+      toast.error("Please select your bank.");
+      return;
+    }
+    const value = parseAmount(amount);
+    if (value === null) {
+      toast.error("Please enter a valid amount.");
+      return;
+    }
+    const limit = validateLimits(mmkAmount(value, account.rate), account, "MMK");
+    if (limit) {
+      toast.error(limit);
+      return;
+    }
+    if (!slip) {
+      toast.error("Please upload your payment slip.");
+      return;
+    }
+
+    const form = [walletAddress, account.id, value, slip.name, slip.size, slip.lastModified].join(
+      "|",
+    );
+    if (request.current.form !== form) request.current = { form, id: crypto.randomUUID() };
+    const data = new FormData();
+    data.set("walletAddress", walletAddress);
+    data.set("requestId", request.current.id);
+    data.set("bankId", account.id);
+    data.set("accountNumber", account.number);
+    data.set("rate", String(account.rate));
+    data.set("amount", amount);
+    data.set("slip", slip);
+    submit.mutate({ data });
   };
 
   return (
@@ -233,9 +292,9 @@ function DepositPage() {
                   </span>
                 </SelectTrigger>
                 <SelectContent className="deposit-theme border-brand-blue">
-                  {BANKS.map((b) => (
-                    <SelectItem key={b} value={b}>
-                      {b}
+                  {options.banks.map((b) => (
+                    <SelectItem key={b.id} value={b.id}>
+                      {b.bank}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -386,10 +445,11 @@ function DepositPage() {
 
             <button
               type="submit"
+              disabled={submit.isPending}
               className="dp-gold-surface mx-[3px] mt-[1px] flex h-[44px] items-center justify-center gap-[8px] rounded-full text-[14px] font-bold text-on-gold transition-transform active:scale-[0.98]"
             >
               <Send className="size-[18px] fill-on-gold" strokeWidth={2} />
-              Submit Order
+              {submit.isPending ? "Submitting…" : "Submit Order"}
             </button>
 
             <p className="mt-[4px] flex items-center justify-center gap-[5px] text-[8px] text-foreground/90">

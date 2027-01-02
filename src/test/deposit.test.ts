@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  depositAccountFor,
+  normalizeTxId,
+  SAMPLE_BANKS,
   usdtToMmk,
   USDT_TO_MMK_RATE,
   validateAmount,
+  validateLimits,
   validateSlip,
 } from "@/lib/deposit";
 
@@ -46,14 +48,33 @@ describe("USDT to MMK conversion", () => {
 
 describe("deposit account per bank", () => {
   it("has a sample account for every bank listed", () => {
-    for (const bank of ["AYA Bank", "KBZ Bank", "CB Bank", "Yoma Bank", "MAB Bank", "AGD Bank"]) {
-      const account = depositAccountFor(bank);
-      expect(account?.bank).toBe(bank);
-      expect(account?.number).toMatch(/\d/);
-    }
+    expect(SAMPLE_BANKS.map((b) => b.bank)).toEqual([
+      "AYA Bank",
+      "KBZ Bank",
+      "CB Bank",
+      "Yoma Bank",
+      "MAB Bank",
+      "AGD Bank",
+    ]);
+    for (const bank of SAMPLE_BANKS) expect(bank.number).toMatch(/\d/);
+  });
+});
+
+describe("deposit order rules", () => {
+  it("takes a transaction hash in one form per network", () => {
+    const hash = "AB".repeat(32);
+    expect(normalizeTxId("TRC20", ` ${hash} `)).toBe(hash.toLowerCase());
+    expect(normalizeTxId("ERC20", hash)).toBe(`0x${hash.toLowerCase()}`);
+    expect(normalizeTxId("BEP20", `0x${hash}`)).toBe(`0x${hash.toLowerCase()}`);
+    expect(normalizeTxId("TRC20", "abc")).toBeNull();
   });
 
-  it("has no account before a bank is chosen", () => {
-    expect(depositAccountFor("")).toBeNull();
+  it("keeps the amount inside the limits set in the admin panel", () => {
+    const limits = { min: 10, max: 50000 };
+    expect(validateLimits(9.99, limits, "USDT")).toBe("Minimum deposit is 10 USDT.");
+    expect(validateLimits(10, limits, "USDT")).toBeNull();
+    expect(validateLimits(50000, limits, "USDT")).toBeNull();
+    expect(validateLimits(50001, limits, "USDT")).toBe("Maximum deposit is 50,000 USDT.");
+    expect(validateLimits(1, { min: null, max: null }, "USDT")).toBeNull();
   });
 });
