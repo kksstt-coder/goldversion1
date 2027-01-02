@@ -57,6 +57,7 @@ export async function readDepositOptions(): Promise<DepositOptions> {
                   id: String(row.id),
                   bank: row.bankName,
                   tagline: row.tagline,
+                  logo: row.logo.trim(),
                   name: row.accountName,
                   number: row.accountNumber.replace(/(.{4})(?=.)/g, "$1 "),
                   country: row.country,

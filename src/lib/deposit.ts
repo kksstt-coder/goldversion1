@@ -5,6 +5,8 @@ export type DepositBank = {
   id: string;
   bank: string;
   tagline: string;
+  /** Public storage URL saved by the admin panel; empty uses the local fallback icon. */
+  logo: string;
   name: string;
   number: string;
   country: string;
@@ -45,6 +47,7 @@ const sampleBank = (bank: string, tagline: string, number: string): DepositBank 
   id: `sample-${bank}`,
   bank,
   tagline,
+  logo: "",
   name: "Trading Platform Co., Ltd.",
   number,
   country: "Myanmar",

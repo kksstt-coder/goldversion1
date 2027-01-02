@@ -7,6 +7,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
 import { AppImage } from "@/components/AppImage";
+import { BankIcon, BankLogo } from "@/components/BankLogo";
 import bgUrl from "@/assets/notifications-background.webp";
 import slipUrl from "@/assets/payment-slip.webp";
 import {
@@ -86,19 +87,6 @@ function StepCard({
   );
 }
 
-function BankIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 28" className={className} fill="currentColor" aria-hidden="true">
-      <path d="M16 0 L31 8.5 V11 H1 V8.5 Z" />
-      <rect x="4" y="12.5" width="4" height="10" rx="0.6" />
-      <rect x="11" y="12.5" width="4" height="10" rx="0.6" />
-      <rect x="17" y="12.5" width="4" height="10" rx="0.6" />
-      <rect x="24" y="12.5" width="4" height="10" rx="0.6" />
-      <rect x="1" y="24" width="30" height="4" rx="0.8" />
-    </svg>
-  );
-}
-
 function CoinStack({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 26" className={className} aria-hidden="true">
@@ -116,24 +104,6 @@ function CoinStack({ className }: { className?: string }) {
           />
         </g>
       ))}
-    </svg>
-  );
-}
-
-function AyaLogo() {
-  return (
-    <svg viewBox="0 0 40 40" className="size-[37px] shrink-0" aria-hidden="true">
-      <defs>
-        <clipPath id="aya-clip">
-          <circle cx="20" cy="20" r="20" />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#aya-clip)">
-        <rect width="40" height="40" fill="#c8102e" />
-        <path d="M-2 34 L20 12 L42 34 L42 42 L-2 42 Z" fill="#fff" />
-        <path d="M0 40 L20 19 L40 40 Z" fill="#5b9bea" />
-        <path d="M14 11 q3 -4 7 -2 q5 -3 7 2 q-1 6 -7 6 q-6 2 -7 -6 Z" fill="#fff" />
-      </g>
     </svg>
   );
 }
@@ -252,10 +222,7 @@ function DepositPage() {
         >
           {/* Top bar */}
           <header className="relative mb-[4px] flex h-[50px] items-center justify-center pt-[6px]">
-            <DepositBack
-              aria-label="Back"
-              className="dp-header-control absolute left-0 top-[11px]"
-            >
+            <DepositBack aria-label="Back" className="dp-header-control absolute left-0 top-[11px]">
               <ChevronLeft className="size-[19px]" strokeWidth={2.5} />
             </DepositBack>
             <h1 className="text-[17px] font-bold text-foreground">Deposit</h1>
@@ -293,15 +260,24 @@ function DepositPage() {
                   aria-label="Select Bank"
                   className="dp-field-surface h-[40px] rounded-[10px] border-[1.5px] border-gold px-[16px] text-[11.5px] text-foreground shadow-[0_0_8px_-2px_var(--gold)] data-[placeholder]:text-muted-foreground [&>span]:!flex [&>span]:items-center [&>svg]:size-[16px] [&>svg]:text-foreground [&>svg]:opacity-100"
                 >
-                  <span className="flex items-center gap-[14px]">
-                    <BankIcon className="h-[17px] w-[19px] shrink-0 text-gold" />
-                    <SelectValue placeholder="Select Bank" />
+                  <span className="flex min-w-0 items-center gap-[14px]">
+                    {account ? (
+                      <BankLogo key={account.id} bank={account} className="size-[20px]" />
+                    ) : (
+                      <BankIcon className="h-[17px] w-[19px] shrink-0 text-gold" />
+                    )}
+                    <SelectValue placeholder="Select Bank" className="truncate">
+                      {account ? account.bank : undefined}
+                    </SelectValue>
                   </span>
                 </SelectTrigger>
                 <SelectContent className="deposit-theme border-brand-blue">
                   {options.banks.map((b) => (
                     <SelectItem key={b.id} value={b.id}>
-                      {b.bank}
+                      <span className="flex items-center gap-[9px]">
+                        <BankLogo bank={b} className="size-[24px]" />
+                        <span>{b.bank}</span>
+                      </span>
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -315,11 +291,7 @@ function DepositPage() {
             >
               {account ? (
                 <div className="dp-field-surface flex h-[66px] items-center rounded-[11px] border border-border pr-[5px] pl-[10px]">
-                  {account.bank === "AYA Bank" ? (
-                    <AyaLogo />
-                  ) : (
-                    <BankIcon className="size-[37px] shrink-0 text-gold" />
-                  )}
+                  <BankLogo key={account.id} bank={account} className="size-[37px]" />
                   <div className="ml-[10px] max-w-[104px] shrink-0 text-center">
                     <p className="text-[14.5px] leading-[1.2] font-semibold text-foreground">
                       {account.bank}
