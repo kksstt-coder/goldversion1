@@ -5,9 +5,6 @@ import { GoldVaultNavigation } from "@/components/GoldVaultNavigation";
 import { GoldVaultLogo } from "@/components/GoldVaultLogo";
 import { WalletPanel } from "@/components/WalletPanel";
 import { useWallet } from "@/lib/wallet-context";
-import { AppImage } from "@/components/AppImage";
-import connectBackground from "@/assets/wallet-connect-background.webp";
-import connectLogo from "@/assets/goldvault-connect-logo.webp";
 
 /** Shared brand header used by standard pages and the imported Market screen. */
 export function AppHeader() {
@@ -44,34 +41,8 @@ export function AppShell({
   if (!connected) {
     return (
       <main className="wallet-connect-page">
-        <AppImage
-          className="wallet-connect-background"
-          src={connectBackground}
-          alt=""
-          width={768}
-          height={1365}
-          fetchPriority="high"
-        />
         <div className="wallet-connect-content">
-          <header className="wallet-connect-brand">
-            <AppImage
-              src={connectLogo}
-              alt="GoldVault Exchange"
-              width={1920}
-              height={640}
-              className="wallet-connect-logo"
-            />
-            <p className="wallet-connect-tagline">
-              <span />
-              Premium Gold Trading
-              <span />
-            </p>
-          </header>
           <WalletPanel />
-          <footer className="wallet-connect-footer">
-            <p>GoldVault Exchange · TRON Mainnet</p>
-            <p>Connection only reads your wallet address. No funds are moved.</p>
-          </footer>
         </div>
       </main>
     );

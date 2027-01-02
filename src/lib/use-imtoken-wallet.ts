@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ImTokenAdapter } from "@tronweb3/tronwallet-adapter-imtoken";
-import { isTronMainnet, type NetworkInfo } from "./tron-network";
+import { getImTokenStoreUrl, isTronMainnet, type NetworkInfo } from "./tron-network";
 
 export type WalletStatus =
   | "detecting" // looking for imToken's injected TRON wallet
@@ -74,7 +74,8 @@ export function useImTokenWallet() {
       });
 
       // Wait for detection (the adapter polls for imToken's injected wallet).
-      const deadline = Date.now() + 3500;
+      const inImTokenAgent = /imtoken/i.test(navigator.userAgent);
+      const deadline = Date.now() + (inImTokenAgent ? 3500 : 450);
       while (!cancelled && !supportImToken() && Date.now() < deadline) {
         await new Promise((r) => setTimeout(r, 150));
       }
@@ -83,10 +84,28 @@ export function useImTokenWallet() {
         setStatus("not-found");
         return;
       }
-      if (adapter.connected && adapter.address && window.localStorage.getItem(SESSION_KEY) === "1") {
+      if (adapter.connected && adapter.address) {
+        window.localStorage.setItem(SESSION_KEY, "1");
         showConnected(adapter.address);
-      } else {
-        setStatus("ready");
+        return;
+      }
+      // Inside imToken DApp browser, connect directly right away.
+      setStatus("connecting");
+      try {
+        window.localStorage.setItem(SESSION_KEY, "1");
+        await adapter.connect();
+        if (cancelled) return;
+        const addr = adapter.address;
+        if (addr) {
+          showConnected(addr);
+        } else {
+          window.localStorage.removeItem(SESSION_KEY);
+          setStatus("ready");
+        }
+      } catch {
+        if (cancelled) return;
+        window.localStorage.removeItem(SESSION_KEY);
+        setStatus(supportImToken() ? "ready" : "not-found");
       }
     })();
 
@@ -117,8 +136,12 @@ export function useImTokenWallet() {
   }, [loadNetwork]);
 
   const openInImToken = useCallback(async () => {
-    const { openImTokenApp } = await import("@tronweb3/tronwallet-adapter-imtoken");
-    openImTokenApp();
+    const url = getImTokenStoreUrl(navigator.userAgent, navigator.maxTouchPoints);
+    if (/android|iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
+      window.location.href = url;
+      return;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
   }, []);
 
   return {

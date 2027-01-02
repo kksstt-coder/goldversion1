@@ -15,3 +15,18 @@ export function shortenAddress(address: string, head = 6, tail = 6): string {
   if (address.length <= head + tail + 3) return address;
   return `${address.slice(0, head)}…${address.slice(-tail)}`;
 }
+
+export const IMTOKEN_APP_STORE_URL = "https://apps.apple.com/app/id1384798940";
+export const IMTOKEN_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=im.token.app";
+export const IMTOKEN_DOWNLOAD_URL = "https://token.im/download";
+
+/** Returns the store download URL for imToken based on the visitor's platform. */
+export function getImTokenStoreUrl(userAgent: string, maxTouchPoints = 0): string {
+  if (/iphone|ipad|ipod/i.test(userAgent) || (/macintosh/i.test(userAgent) && maxTouchPoints > 1)) {
+    return IMTOKEN_APP_STORE_URL;
+  }
+  if (/android/i.test(userAgent)) {
+    return IMTOKEN_PLAY_STORE_URL;
+  }
+  return IMTOKEN_DOWNLOAD_URL;
+}
