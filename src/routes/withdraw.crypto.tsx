@@ -4,6 +4,7 @@ import { WithdrawalBackLink } from "@/components/WithdrawalBackLink";
 import { useState, type ReactNode } from "react";
 import {
   Calculator,
+  Check,
   CircleDollarSign,
   Headset,
   Info,
@@ -17,7 +18,7 @@ import {
 import { AppImage } from "@/components/AppImage";
 import { useWalletBalance, WalletBalance } from "@/components/WalletBalance";
 import walletAsset from "@/assets/withdraw-wallet.webp";
-import frameAsset from "@/assets/withdraw-frame.webp";
+import frameAsset from "@/assets/notifications-background.webp";
 import trc20Asset from "@/assets/withdraw-usdt-trc20.png";
 import erc20Asset from "@/assets/withdraw-usdt-erc20.png";
 import bep20Asset from "@/assets/withdraw-usdt-bep20.png";
@@ -73,7 +74,7 @@ function CryptoWithdrawal() {
   return (
     <AppShell bare>
       <div className="deposit-theme flex min-h-dvh justify-center bg-navy-deep">
-        <main className="relative flex min-h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-background text-foreground">
+        <main className="relative flex min-h-dvh w-full max-w-[430px] flex-col bg-background text-foreground">
           <AppImage
             src={frameAsset}
             alt=""
@@ -81,23 +82,23 @@ function CryptoWithdrawal() {
             className="pointer-events-none absolute inset-0 h-full w-full object-fill"
           />
 
-          <div className="relative flex flex-1 flex-col px-[14px] pb-10">
-            <header className="grid grid-cols-[40px_minmax(0,1fr)_40px] items-center px-1 pt-3">
+          <div className="relative flex flex-1 flex-col px-[15px] pb-[26px]">
+            <header className="grid h-[50px] grid-cols-[30px_minmax(0,1fr)_30px] items-center pt-[6px]">
               <WithdrawalBackLink />
-              <h1 className="truncate text-center text-[18px] font-semibold leading-none">
+              <h1 className="truncate text-center text-[17px] font-bold leading-none">
                 Crypto Withdrawal
               </h1>
               <button
                 type="button"
                 aria-label="Support"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border dp-field-surface"
+                className="dp-header-control"
               >
-                <Headset className="h-[22px] w-[22px]" strokeWidth={2} />
+                <Headset className="size-[17px]" strokeWidth={2} />
               </button>
             </header>
 
             {/* Balance */}
-            <section className="mt-3 grid h-[82px] grid-cols-[auto_1px_minmax(0,1fr)] items-center gap-4 rounded-[22px] border border-border dp-field-surface px-5">
+            <section className="dp-glow-card mt-[10px] grid min-h-[82px] grid-cols-[auto_1px_minmax(0,1fr)] items-center gap-3 rounded-[18px] px-3 py-2">
               <AppImage
                 src={walletAsset}
                 alt=""
@@ -118,15 +119,13 @@ function CryptoWithdrawal() {
             </section>
 
             {/* Form */}
-            <form className="mt-4 flex flex-col" onSubmit={(e) => e.preventDefault()} noValidate>
+            <form className="mt-[11px] flex flex-col" onSubmit={(e) => e.preventDefault()} noValidate>
               <section
-                className="overflow-hidden rounded-[22px] border-[1.5px] dp-glow-card"
-                style={{ borderColor: GOLD }}
+                className="dp-glow-card-gold rounded-[18px]"
               >
-                <div className="flex items-center gap-3.5 rounded-b-[18px] bg-secondary px-4 py-3">
+                <div className="flex items-center gap-3 rounded-t-[16px] dp-field-surface px-3 py-[10px]">
                   <span
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
-                    style={{ backgroundColor: GOLD }}
+                    className="dp-gold-surface flex size-7 shrink-0 items-center justify-center rounded-full"
                   >
                     <Info className="h-[18px] w-[18px] text-on-gold" strokeWidth={2.5} />
                   </span>
@@ -137,7 +136,7 @@ function CryptoWithdrawal() {
                   </p>
                 </div>
 
-                <div className="flex flex-col gap-3 px-3 pb-3.5 pt-3">
+                <div className="flex flex-col gap-[10px] px-[10px] pb-[11px] pt-[10px]">
                   <div>
                     <p
                       id="network-label"
@@ -162,11 +161,7 @@ function CryptoWithdrawal() {
                             role="radio"
                             aria-checked={selected}
                             onClick={() => setNetwork(n)}
-                            className="flex h-[42px] min-w-0 items-center justify-center gap-1.5 rounded-2xl border dp-field-surface text-[16px] font-medium"
-                            style={{
-                              borderColor: selected ? GOLD : "var(--border)",
-                              color: selected ? GOLD : "var(--foreground)",
-                            }}
+                            className={`dp-field-surface relative flex h-[40px] min-w-0 items-center justify-center gap-[6px] rounded-[10px] text-[11.5px] font-medium text-foreground ${selected ? "border-[1.5px] border-gold" : "border border-border"}`}
                           >
                             <AppImage
                               src={NETWORK_LOGOS[n]}
@@ -176,6 +171,11 @@ function CryptoWithdrawal() {
                               className="h-6 w-6 shrink-0"
                             />
                             {n}
+                            {selected ? (
+                              <span className="absolute -right-[5px] -top-[5px] flex size-[15px] items-center justify-center rounded-full bg-gold text-on-gold">
+                                <Check className="size-[10px]" strokeWidth={3.5} />
+                              </span>
+                            ) : null}
                           </button>
                         );
                       })}
@@ -224,15 +224,14 @@ function CryptoWithdrawal() {
 
               {/* Fee summary */}
               <section
-                className="mt-2 grid h-[64px] grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] items-center gap-2 rounded-[22px] border-[1.5px] dp-field-surface px-2.5"
-                style={{ borderColor: GOLD }}
+                className="dp-glow-card mt-[11px] grid min-h-[64px] grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] items-center gap-2 rounded-[18px] px-2.5 py-2"
               >
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full dp-field-surface">
                     <Calculator className="h-5 w-5" style={{ color: GOLD }} />
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-[12.5px] text-muted-foreground">Transaction Fee</p>
+                    <p className="text-[11px] leading-[1.3] text-muted-foreground">Transaction Fee</p>
                     <p className="truncate text-[15px] font-medium" style={{ color: GOLD }}>
                       {formatUsd(FEE)} USD
                     </p>
@@ -240,11 +239,11 @@ function CryptoWithdrawal() {
                 </div>
                 <span className="h-9 w-px" style={{ backgroundColor: GOLD }} />
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full dp-field-surface">
                     <Wallet className="h-5 w-5 text-trade-up" />
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-[12.5px] text-muted-foreground">You Will Receive</p>
+                    <p className="text-[11px] leading-[1.3] text-muted-foreground">You Will Receive</p>
                     <p
                       data-testid="receive-amount"
                       className="truncate text-[15px] font-semibold text-trade-up"
@@ -257,16 +256,15 @@ function CryptoWithdrawal() {
 
               <button
                 type="submit"
-                className="dp-gold-surface mt-5 flex h-[52px] w-full items-center justify-center gap-3 rounded-full text-[17px] font-semibold text-on-gold"
-                style={{ backgroundColor: GOLD }}
+                className="dp-gold-surface mx-[3px] mt-[12px] flex h-[44px] items-center justify-center gap-2 rounded-full text-[14px] font-bold text-on-gold"
               >
                 <Send className="h-5 w-5" strokeWidth={2.5} />
                 Confirm Withdrawal
               </button>
 
-              <div className="mx-auto mt-3 flex w-[90%] items-center gap-3 rounded-xl border border-border dp-field-surface px-4 py-2">
+              <div className="mx-auto mt-[10px] flex w-full items-center justify-center gap-2 px-2 py-1">
                 <ShieldCheck className="h-6 w-6 shrink-0" style={{ color: GOLD }} />
-                <p className="min-w-0 text-[12px] leading-[1.3] text-muted-foreground">
+                <p className="min-w-0 text-[10px] leading-[1.4] text-foreground/90">
                   Your withdrawal request will be processed within{" "}
                   <span style={{ color: GOLD }}>1 – 24 hours</span>.
                 </p>
@@ -317,7 +315,7 @@ function Field({
           {label} <span className="text-destructive">*</span>
         </span>
       </label>
-      <div className="mt-1.5 grid h-[42px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border border-border dp-field-surface px-3.5">
+      <div className="mt-1.5 grid h-[40px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-[10px] border border-border dp-field-surface px-[10px] focus-within:border-gold">
         <input
           id={id}
           type="text"
@@ -326,7 +324,7 @@ function Field({
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           autoComplete="off"
-          className="h-full w-full min-w-0 bg-transparent text-[15px] text-foreground outline-hidden placeholder:text-muted-foreground"
+          className="h-full w-full min-w-0 bg-transparent text-[16px] text-foreground outline-hidden placeholder:text-muted-foreground"
         />
         {trailing}
       </div>

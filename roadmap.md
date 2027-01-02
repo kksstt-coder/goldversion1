@@ -40,3 +40,5 @@
 - [x] One GV account per wallet address: connecting the same wallet on any phone returns to the same account and Joined At date, without a signature.
 - [x] Profile balance reads the real ledger; My Orders lists deposits as Pending, Successful, Failed or Expired (15 minutes without an admin action).
 - [x] The same real balance on Trade, the Buy/Sell window, Withdraw (with MAX) and Earn.
+
+- [x] Match Deposit and Withdrawal colors, card edges, controls and phone fitting; verified all six pages at 320, 402, 430 and desktop widths without changing money-movement logic.

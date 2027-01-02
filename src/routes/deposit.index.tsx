@@ -120,7 +120,7 @@ function DepositPage() {
                   )}
                   <span className="min-w-0">
                     <span className="block truncate text-xl font-semibold">{title}</span>
-                    <span className="mt-1 block truncate text-sm text-muted-foreground">
+                    <span className="mt-1 block text-sm leading-[1.3] text-muted-foreground">
                       {description}
                     </span>
                   </span>

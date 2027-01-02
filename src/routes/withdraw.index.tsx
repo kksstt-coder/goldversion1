@@ -30,8 +30,6 @@ export const Route = createFileRoute("/withdraw/")({
 
 type Method = "banking" | "crypto";
 
-const GOLD = "var(--gold)";
-
 function Index() {
   const router = useRouter();
   const canGoBack = useCanGoBack();
@@ -40,7 +38,7 @@ function Index() {
   return (
     <AppShell bare>
       <div className="deposit-theme flex min-h-dvh justify-center bg-navy-deep">
-        <main className="relative flex min-h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-background text-foreground">
+        <main className="relative flex h-dvh min-h-[560px] w-full max-w-[430px] flex-col overflow-hidden bg-background text-foreground">
           <AppImage
             src={frameAsset}
             alt=""
@@ -48,8 +46,8 @@ function Index() {
             className="pointer-events-none absolute inset-0 h-full w-full object-fill"
           />
 
-          <div className="relative flex flex-1 flex-col px-[18px] pb-28">
-            <header className="grid grid-cols-[40px_minmax(0,1fr)_40px] items-center pt-3">
+          <div className="relative flex min-h-0 flex-1 flex-col px-[15px] pb-6">
+            <header className="grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-3 pt-4">
               <button
                 type="button"
                 aria-label="Back"
@@ -57,19 +55,19 @@ function Index() {
                   if (canGoBack) router.history.back();
                   else void router.navigate({ to: "/", replace: true });
                 }}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border dp-field-surface"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border dp-field-surface"
               >
                 <ChevronLeft className="h-6 w-6" strokeWidth={2.5} />
               </button>
-              <h1 className="truncate text-center text-[25px] font-bold leading-none">
+              <h1 className="truncate text-center text-2xl font-semibold">
                 Withdrawal
               </h1>
               <button
                 type="button"
                 aria-label="Support"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border dp-field-surface"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border dp-field-surface"
               >
-                <Headset className="h-[22px] w-[22px]" strokeWidth={2} />
+                <Headset className="size-6" strokeWidth={2} />
               </button>
             </header>
 
@@ -78,20 +76,22 @@ function Index() {
               alt="Wallet with a gold coin"
               width={1536}
               height={1024}
-              className="mx-auto mt-3 h-auto w-[68%]"
+              loading="eager"
+              fetchPriority="high"
+              className="mx-auto mt-3 max-h-[clamp(120px,28dvh,220px)] min-h-0 w-full flex-1 object-contain"
             />
 
-            <h2 className="mt-4 text-center text-[21px] font-semibold leading-tight">
+            <h2 className="mt-3 text-center text-2xl font-semibold">
               Choose Withdrawal Method
             </h2>
-            <p className="mt-2 text-center text-[14px] text-muted-foreground">
+            <p className="mt-1 text-center text-base text-muted-foreground">
               Select how you want to withdraw your funds
             </p>
 
             <div
               role="radiogroup"
               aria-label="Withdrawal method"
-              className="mt-5 flex flex-col gap-4"
+              className="mt-5 flex flex-col gap-3"
             >
               <MethodCard
                 selected={method === "banking"}
@@ -104,7 +104,7 @@ function Index() {
                     alt=""
                     width={1536}
                     height={1024}
-                    className="h-auto w-[68px] max-w-none"
+                    className="size-14 shrink-0 object-contain"
                   />
                 }
               />
@@ -123,8 +123,7 @@ function Index() {
 
             <Link
               to={method === "banking" ? "/withdraw/banking" : "/withdraw/crypto"}
-              className="dp-gold-surface mt-10 flex h-[52px] w-full items-center justify-center gap-3 rounded-full text-[19px] font-semibold text-on-gold"
-              style={{ backgroundColor: GOLD }}
+              className="dp-gold-surface mt-6 flex h-[52px] w-full shrink-0 items-center justify-center gap-3 rounded-full text-[19px] font-semibold text-on-gold"
             >
               Continue
               <ChevronRight className="h-6 w-6" strokeWidth={2.5} />
@@ -155,23 +154,21 @@ function MethodCard({
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className="grid h-[84px] w-full grid-cols-[60px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-[1.5px] dp-field-surface px-4 text-left"
-      style={{ borderColor: selected ? GOLD : "var(--border)" }}
+      className={`grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-[18px] px-4 py-3 text-left ${selected ? "dp-glow-card-gold" : "dp-glow-card"}`}
     >
-      <span className="flex h-14 w-[60px] items-center justify-center">{icon}</span>
+      <span className="flex size-14 shrink-0 items-center justify-center">{icon}</span>
       <span className="min-w-0">
         <span className="block truncate text-[20px] font-semibold leading-tight">{title}</span>
-        <span className="mt-1 block truncate text-[13px] text-muted-foreground">{subtitle}</span>
+        <span className="mt-1 block text-sm leading-[1.3] text-muted-foreground">{subtitle}</span>
       </span>
       {selected ? (
         <span
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
-          style={{ backgroundColor: GOLD }}
+          className="dp-gold-surface flex size-8 shrink-0 items-center justify-center rounded-full"
         >
-          <Check className="h-4 w-4 text-on-gold" strokeWidth={3.5} />
+          <Check className="size-5 text-on-gold" strokeWidth={3.5} />
         </span>
       ) : (
-        <span className="h-7 w-7 shrink-0 rounded-full border-2 border-muted-foreground" />
+        <span className="size-8 shrink-0 rounded-full border-2 border-muted-foreground" />
       )}
     </button>
   );

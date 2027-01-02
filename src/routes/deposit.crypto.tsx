@@ -171,7 +171,7 @@ function CryptoDepositPage() {
           <header className="relative mb-[4px] flex h-[50px] items-center justify-center pt-[6px]">
             <DepositBack
               aria-label="Back"
-              className="absolute left-0 top-[11px] flex size-[30px] items-center justify-center rounded-full border-[1.5px] border-brand-blue bg-navy-deep/60 text-foreground"
+              className="dp-header-control absolute left-0 top-[11px]"
             >
               <ChevronLeft className="size-[19px]" strokeWidth={2.5} />
             </DepositBack>
@@ -179,7 +179,7 @@ function CryptoDepositPage() {
             <button
               type="button"
               aria-label="Support"
-              className="absolute right-0 top-[11px] flex size-[30px] items-center justify-center rounded-full border-[1.5px] border-brand-blue bg-navy-deep/60 text-foreground"
+              className="dp-header-control absolute right-0 top-[11px]"
             >
               <Headset className="size-[17px]" strokeWidth={2} />
             </button>
