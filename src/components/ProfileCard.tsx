@@ -3,6 +3,7 @@ import { CalendarDays, Check, Coins, Copy, Crown, User, Wallet } from "lucide-re
 import { AppImage } from "@/components/AppImage";
 import cardBg from "@/assets/profile-card-background.webp";
 import { useWallet } from "@/lib/wallet-context";
+import { formatJoinedAt } from "@/lib/wallet-account";
 
 function shortAddress(address: string) {
   return address.length > 16 ? `${address.slice(0, 5)}…${address.slice(-3)}` : address;
@@ -10,7 +11,7 @@ function shortAddress(address: string) {
 
 /** Profile header card. Only the wallet address is real; the rest is display-only until accounts exist. */
 export function ProfileCard() {
-  const { address } = useWallet();
+  const { address, profile, accountError } = useWallet();
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -52,13 +53,14 @@ export function ProfileCard() {
 
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="truncate text-xl leading-tight font-extrabold tracking-wide">GV000001</h1>
+            <h1 className="truncate text-xl leading-tight font-extrabold tracking-wide">
+              {profile?.username ?? (accountError ? "Account unavailable" : "Creating account…")}
+            </h1>
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gold-gradient px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
               <Crown className="size-3" aria-hidden="true" />
               VIP 1
             </span>
           </div>
-          <p className="truncate text-xs text-muted-foreground">@GoldVaultUser</p>
           <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-success/25 px-2.5 py-0.5 text-xs font-semibold text-foreground">
             <span className="size-2 rounded-full bg-success" aria-hidden="true" />
             Active
@@ -72,16 +74,18 @@ export function ProfileCard() {
           <div className="min-w-0">
             <dt className="text-[10px] leading-tight text-muted-foreground">Wallet Address</dt>
             <dd className="flex items-center gap-1 text-[11px] leading-snug font-semibold whitespace-nowrap">
-              <span title={address ?? undefined}>
-                {address ? shortAddress(address) : "—"}
-              </span>
+              <span title={address ?? undefined}>{address ? shortAddress(address) : "—"}</span>
               <button
                 type="button"
                 onClick={copy}
                 aria-label={copied ? "Address copied" : "Copy wallet address"}
                 className="relative shrink-0 text-primary after:absolute after:-inset-3"
               >
-                {copied ? <Check className="size-3" aria-hidden="true" /> : <Copy className="size-3" aria-hidden="true" />}
+                {copied ? (
+                  <Check className="size-3" aria-hidden="true" />
+                ) : (
+                  <Copy className="size-3" aria-hidden="true" />
+                )}
               </button>
             </dd>
           </div>
@@ -90,7 +94,9 @@ export function ProfileCard() {
           <CalendarDays className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
           <div className="min-w-0">
             <dt className="text-[10px] leading-tight text-muted-foreground">Joined At</dt>
-            <dd className="text-[11px] leading-snug font-semibold whitespace-nowrap">Dec 16, 2026</dd>
+            <dd className="text-[11px] leading-snug font-semibold whitespace-nowrap">
+              {profile ? formatJoinedAt(profile.registeredAt) : "—"}
+            </dd>
           </div>
         </div>
         <div className="flex min-w-0 items-center gap-1 px-1.5 min-[390px]:gap-1.5 min-[390px]:px-2.5">

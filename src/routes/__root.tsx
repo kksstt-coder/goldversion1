@@ -16,6 +16,7 @@ import { WalletProvider } from "../lib/wallet-context";
 import { useQuoteWarmup } from "../lib/use-binance-live-quotes";
 import { Toaster } from "../components/ui/sonner";
 import { BootScreen, RouteProgress } from "../components/AppLoading";
+import { supabase } from "../integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -85,10 +86,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "GoldVault Exchange" },
-      { name: "description", content: "GoldVault Exchange — premium gold trading. Connect your imToken TRON wallet securely." },
+      {
+        name: "description",
+        content:
+          "GoldVault Exchange — premium gold trading. Connect your imToken TRON wallet securely.",
+      },
       { name: "theme-color", content: "#0B1424" },
       { property: "og:title", content: "GoldVault Exchange" },
-      { property: "og:description", content: "Premium gold trading. Connect your imToken TRON wallet securely." },
+      {
+        property: "og:description",
+        content: "Premium gold trading. Connect your imToken TRON wallet securely.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -128,7 +136,19 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
   useQuoteWarmup(queryClient);
+
+  useEffect(() => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      void router.invalidate();
+      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+    });
+    return () => subscription.unsubscribe();
+  }, [queryClient, router]);
 
   return (
     <QueryClientProvider client={queryClient}>

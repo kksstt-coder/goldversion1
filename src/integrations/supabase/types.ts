@@ -758,7 +758,7 @@ export type Database = {
         Returns: undefined
       }
       connect_wallet_account: {
-        Args: { p_wallet_address: string }
+        Args: { p_user_id: string; p_wallet_address: string }
         Returns: Json
       }
       generate_account_id: { Args: Record<PropertyKey, never>; Returns: string }
