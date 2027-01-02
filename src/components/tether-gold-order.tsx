@@ -65,7 +65,7 @@ export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProp
   const touchY = useRef(0);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   // Priced from the moment Trade opens, so the window never waits for its first quote.
-  const quotes = useBinanceLiveQuotes(true);
+  const quotes = useBinanceLiveQuotes(true, { partial: true });
   const quote = quotes[market.id];
   const amount = clampAmount(amountText === '' ? undefined : Number(amountText));
   const assetTitle = market.id === 'XAUTUSD' ? 'Tether Gold' : market.label;
@@ -110,7 +110,8 @@ export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProp
   function startOrder() {
     const error = validateOrder(selectedSeconds, Number(amountText));
     if (error) { toast.error(error, { duration: 2500 }); return; }
-    if (!quote) return;
+    // A remembered price is for display only; an order opens at a price received now.
+    if (!quote || quote.saved) return;
     setOpenPrice(quote.price);
     setStartedAt(Date.now());
     setRemaining(seconds);
@@ -163,10 +164,9 @@ export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProp
                 <DialogDescription asChild><p>{assetSymbol}</p></DialogDescription>
               </div>
               <div className="gt-asset-price">
-                <p>{quote ? `$${price}` : '—'}</p>
+                <p>{quote ? `$${price}` : <b role="status" aria-label="Loading price" className="gv-shimmer h-4 w-20" />}</p>
                 <span className={quote && quote.change < 0 ? 'gt-change-negative' : undefined}>
-                  <i aria-hidden="true" />
-                  {change}
+                  {quote ? <><i aria-hidden="true" />{change}</> : <b aria-hidden="true" className="gv-shimmer h-3 w-12" />}
                 </span>
               </div>
             </header>
@@ -209,7 +209,7 @@ export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProp
                   <button type="button" aria-label="Increase amount" disabled={amount >= MAX_AMOUNT} onClick={() => setAmountText(String(clampAmount(amount + 1)))} className="gt-step"><Plus aria-hidden="true" /></button>
                 </div>
                 <div className="gt-available-row"><span>Available Balance:</span><span>{AVAILABLE_BALANCE.toFixed(2)} USDT</span></div>
-                <button type="button" className="gt-continue" onClick={startOrder} disabled={!quote}>Continue</button>
+                <button type="button" className="gt-continue" onClick={startOrder} disabled={!quote || quote.saved}>Continue</button>
               </>
             )}
             {stage === 'trading' && (

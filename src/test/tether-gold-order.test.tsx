@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TetherGoldOrder } from '@/components/tether-gold-order';
 import { TRADE_MARKETS } from '@/lib/trading-chart';
 
-const mocks = vi.hoisted(() => ({ toast: vi.fn(), enabled: vi.fn(), quotes: {} as Record<string, { price: number; change: number; changeAmount: number }> }));
+const mocks = vi.hoisted(() => ({ toast: vi.fn(), enabled: vi.fn(), quotes: {} as Record<string, { price: number; change: number; changeAmount: number; saved?: boolean }> }));
 vi.mock('@/lib/use-binance-live-quotes', () => ({ useBinanceLiveQuotes: (enabled: boolean) => { mocks.enabled(enabled); return mocks.quotes; } }));
 
 vi.mock('sonner', () => ({ toast: { error: mocks.toast } }));
@@ -34,6 +34,19 @@ describe('golden countdown order window', () => {
     renderOrder();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(mocks.enabled).toHaveBeenLastCalledWith(true);
+  });
+  it('never shows a dash while the first price loads, and holds the order', () => {
+    mocks.quotes = {};
+    renderOrder(); openOrder();
+    expect(screen.getByRole('dialog')).not.toHaveTextContent('—');
+    expect(screen.getByRole('status', { name: 'Loading price' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+  });
+  it('shows a remembered price but does not open an order on it', () => {
+    mocks.quotes = { XAUTUSD: { price: 3600, change: 0.05, changeAmount: 1.8, saved: true } };
+    renderOrder(); openOrder();
+    expect(screen.getByRole('dialog')).toHaveTextContent('$3600.00');
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
   });
   it('opens the supplied setup window from Buy', () => {
     renderOrder();

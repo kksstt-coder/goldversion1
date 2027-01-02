@@ -1,14 +1,12 @@
 import type { ReactNode } from "react";
 import { Link, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
-import { Toaster } from "@/components/ui/sonner";
 
 export function DepositFrame({ children }: { children: ReactNode }) {
   return (
     <AppShell bare>
       <div className="deposit-theme">
         {children}
-        <Toaster position="top-center" theme="dark" />
       </div>
     </AppShell>
   );

@@ -1,5 +1,6 @@
 import { createFileRoute, useBlocker } from "@tanstack/react-router";
-import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Wallet, CandlestickChart, ChartLine } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import balanceFrame from "@/assets/trade-balance-frame.webp";
@@ -8,6 +9,9 @@ import { TRADE_MARKETS, INTERVALS, type ChartStyle } from "@/lib/trading-chart";
 import { TradingViewChart, TradingViewQuote } from "@/components/TradingViewChart";
 import { MarketPicker } from "@/components/MarketPicker";
 import { TetherGoldOrder } from "@/components/tether-gold-order";
+import { getLiveQuotes } from "@/lib/live-quotes.functions";
+import { liveQuotesOptions } from "@/lib/live-quotes-query";
+import { seedQuotes } from "@/lib/quote-cache";
 
 export const Route = createFileRoute("/trade")({
   head: () => ({
@@ -24,10 +28,24 @@ export const Route = createFileRoute("/trade")({
       { rel: "preconnect", href: "https://www.tradingview-widget.com" },
     ],
   }),
+  // Opening Trade directly delivers real prices with the page; the wait is capped so a slow feed never holds it.
+  loader: async ({ context }) => {
+    if (typeof window !== "undefined") {
+      void context.queryClient.prefetchQuery(liveQuotesOptions());
+      return null;
+    }
+    return Promise.race([
+      getLiveQuotes().catch(() => null),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+    ]);
+  },
   component: TradePage,
 });
 
 function TradePage() {
+  const client = useQueryClient();
+  const serverQuotes = Route.useLoaderData();
+  useEffect(() => seedQuotes(client, serverQuotes), [client, serverQuotes]);
   const [interval, setInterval] = useState<keyof typeof INTERVALS>("4h");
   const [marketId, setMarketId] = useState("XAUTUSD");
   const [chartStyle, setChartStyle] = useState<ChartStyle>("candlestick");

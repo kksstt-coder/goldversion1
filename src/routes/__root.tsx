@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { WalletProvider } from "../lib/wallet-context";
+import { useQuoteWarmup } from "../lib/use-binance-live-quotes";
 import { Toaster } from "../components/ui/sonner";
 import { BootScreen, RouteProgress } from "../components/AppLoading";
 
@@ -127,6 +128,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useQuoteWarmup(queryClient);
 
   return (
     <QueryClientProvider client={queryClient}>
