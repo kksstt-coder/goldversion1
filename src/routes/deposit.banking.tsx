@@ -320,7 +320,7 @@ function DepositPage() {
                   ) : (
                     <BankIcon className="size-[37px] shrink-0 text-gold" />
                   )}
-                  <div className="ml-[10px] shrink-0 text-center">
+                  <div className="ml-[10px] max-w-[104px] shrink-0 text-center">
                     <p className="text-[14.5px] leading-[1.2] font-semibold text-foreground">
                       {account.bank}
                     </p>
@@ -329,7 +329,7 @@ function DepositPage() {
                   <span className="mx-[10px] h-[44px] w-[1.5px] shrink-0 bg-gold" />
                   <div className="min-w-0 flex-1 whitespace-nowrap">
                     <p className="text-[7.5px] leading-[1.3] text-foreground/80">Account Name</p>
-                    <p className="text-[9px] leading-[1.4] font-semibold text-foreground">
+                    <p className="text-[9px] leading-[1.4] font-semibold whitespace-normal text-foreground">
                       {account.name}
                     </p>
                     <p className="text-[7.5px] leading-[1.3] text-foreground/80">Account Number</p>

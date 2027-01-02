@@ -46,3 +46,5 @@
 - [x] KYC: users submit identity documents; only an approved KYC may withdraw (admin reviews it).
 - [ ] KYC review page in the separate admin project (the user must ask for it there; no withdrawal is possible until an admin can approve KYC).
 - [ ] Confirm wallet signing on real iPhone and Android imToken (needs the user).
+- [x] Banking Deposit follows each bank's own currency, exchange rate, rounding and limits; Thailand/Singapore sample banks added switched off.
+- [ ] Owner: replace sample Thailand/Singapore accounts with real ones, set the KBZ rate, and switch Banking on in the admin panel.
