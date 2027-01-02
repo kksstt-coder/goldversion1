@@ -1,3 +1,16 @@
+const CHAIN_NETWORKS: Record<string, string> = { "1": "ERC20", "56": "BEP20" };
+
+/**
+ * The network a payment link names: "tron:" is TRC20, and "ethereum:0x…@56" is BEP20.
+ * Null when the code holds only an address, or a link without a chain number.
+ */
+export function networkFromQr(raw: string): string | null {
+  const text = raw.trim();
+  if (/^tron:/i.test(text)) return "TRC20";
+  const chain = /^ethereum:[^?/]*@(\d+)/i.exec(text)?.[1];
+  return chain ? (CHAIN_NETWORKS[chain] ?? "another network") : null;
+}
+
 /**
  * Wallet apps often encode an address as a payment link, such as
  * "ethereum:0xabc...@1?value=1" or "tron:TXyz...?amount=5".

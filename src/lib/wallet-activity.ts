@@ -24,6 +24,17 @@ export function depositStatus(
   return now - new Date(submittedAt).getTime() >= DEPOSIT_EXPIRY_MS ? "Expired" : "Pending";
 }
 
+export type WithdrawalStatus = Exclude<DepositStatus, "Expired">;
+
+export type WithdrawalRecord = Omit<DepositRecord, "status"> & { status: WithdrawalStatus };
+
+/** A withdrawal waits for the admin however long it takes, so it never expires. */
+export function withdrawalStatus(status: string): WithdrawalStatus {
+  if (status === "completed") return "Successful";
+  if (status === "rejected") return "Failed";
+  return "Pending";
+}
+
 /** Rounded down, so the shown balance never exceeds the real one. */
 export function formatUsdt(value: number): string {
   const cents = Math.floor(Number((value * 100).toFixed(4)));

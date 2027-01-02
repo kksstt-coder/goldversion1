@@ -3,18 +3,23 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useWallet } from "@/lib/wallet-context";
-import { formatUsdt, type DepositRecord, type DepositStatus } from "@/lib/wallet-activity";
-import { depositRecordsQuery } from "@/lib/wallet-activity-query";
+import {
+  formatUsdt,
+  type DepositRecord,
+  type DepositStatus,
+  type WithdrawalRecord,
+} from "@/lib/wallet-activity";
+import { depositRecordsQuery, withdrawalRecordsQuery } from "@/lib/wallet-activity-query";
 
 export const Route = createFileRoute("/orders")({
   head: () => ({
     meta: [
       { title: "My Orders — GoldVault Exchange" },
-      { name: "description", content: "Your GoldVault deposit orders and their current status." },
+      { name: "description", content: "Your GoldVault deposit and withdrawal orders and their current status." },
       { property: "og:title", content: "My Orders — GoldVault Exchange" },
       {
         property: "og:description",
-        content: "Your GoldVault deposit orders and their current status.",
+        content: "Your GoldVault deposit and withdrawal orders and their current status.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -42,7 +47,8 @@ function OrdersPage() {
   const { address } = useWallet();
   const router = useRouter();
   const canGoBack = useCanGoBack();
-  const { data: orders, isError, refetch } = useQuery(depositRecordsQuery(address));
+  const deposits = useQuery(depositRecordsQuery(address));
+  const withdrawals = useQuery(withdrawalRecordsQuery(address));
 
   return (
     <AppShell>
@@ -65,55 +71,88 @@ function OrdersPage() {
           <h1 className="truncate text-xl font-extrabold">My Orders</h1>
         </div>
 
-        <section aria-labelledby="deposit-orders" className="space-y-3">
-          <h2 id="deposit-orders" className="text-base font-bold text-primary">
-            Deposit
-          </h2>
-          {orders ? (
-            orders.length > 0 ? (
-              <ul className="space-y-3">
-                {orders.map((order) => (
-                  <DepositRow key={order.orderId} order={order} />
-                ))}
-              </ul>
-            ) : (
-              <p className="rounded-2xl border border-gold-line bg-panel-gradient px-4 py-8 text-center text-sm text-muted-foreground">
-                No deposit orders yet
-              </p>
-            )
-          ) : isError ? (
-            <div className="rounded-2xl border border-gold-line bg-panel-gradient px-4 py-6 text-center text-sm text-muted-foreground">
-              <p>Orders could not be loaded.</p>
-              <button
-                type="button"
-                onClick={() => void refetch()}
-                className="mt-3 h-10 rounded-xl bg-gold-gradient px-5 font-bold text-primary-foreground"
-              >
-                Try again
-              </button>
-            </div>
-          ) : (
-            <div role="status" aria-label="Loading orders" className="space-y-3">
-              {[0, 1, 2].map((row) => (
-                <div
-                  key={row}
-                  className="h-[6.6rem] animate-pulse rounded-2xl border border-gold-line bg-panel-gradient motion-reduce:animate-none"
-                />
-              ))}
-            </div>
-          )}
-        </section>
+        <OrderSection
+          id="deposit-orders"
+          title="Deposit"
+          query={deposits}
+        />
+        <OrderSection
+          id="withdrawal-orders"
+          title="Withdrawal"
+          query={withdrawals}
+        />
       </div>
     </AppShell>
   );
 }
 
-function DepositRow({ order }: { order: DepositRecord }) {
+function OrderSection({
+  id,
+  title,
+  query: { data: orders, isError, refetch },
+}: {
+  id: string;
+  title: "Deposit" | "Withdrawal";
+  query: {
+    data: (DepositRecord | WithdrawalRecord)[] | undefined;
+    isError: boolean;
+    refetch: () => unknown;
+  };
+}) {
+  return (
+    <section aria-labelledby={id} className="space-y-3">
+      <h2 id={id} className="text-base font-bold text-primary">
+        {title}
+      </h2>
+      {orders ? (
+        orders.length > 0 ? (
+          <ul className="space-y-3">
+            {orders.map((order) => (
+              <OrderRow key={order.orderId} kind={title} order={order} />
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-2xl border border-gold-line bg-panel-gradient px-4 py-8 text-center text-sm text-muted-foreground">
+            No {title.toLowerCase()} orders yet
+          </p>
+        )
+      ) : isError ? (
+        <div className="rounded-2xl border border-gold-line bg-panel-gradient px-4 py-6 text-center text-sm text-muted-foreground">
+          <p>Orders could not be loaded.</p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="mt-3 h-10 rounded-xl bg-gold-gradient px-5 font-bold text-primary-foreground"
+          >
+            Try again
+          </button>
+        </div>
+      ) : (
+        <div role="status" aria-label={`Loading ${title.toLowerCase()} orders`} className="space-y-3">
+          {[0, 1, 2].map((row) => (
+            <div
+              key={row}
+              className="h-[6.6rem] animate-pulse rounded-2xl border border-gold-line bg-panel-gradient motion-reduce:animate-none"
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function OrderRow({
+  kind,
+  order,
+}: {
+  kind: "Deposit" | "Withdrawal";
+  order: DepositRecord | WithdrawalRecord;
+}) {
   return (
     <li className="rounded-2xl border border-gold-line bg-panel-gradient p-3.5">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold">{order.method} Deposit</p>
+          <p className="truncate text-sm font-bold">{order.method} {kind}</p>
           <p className="truncate text-xs text-muted-foreground">{order.source}</p>
         </div>
         <span

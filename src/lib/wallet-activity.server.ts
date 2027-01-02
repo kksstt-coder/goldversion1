@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { depositStatus, type DepositRecord } from "./wallet-activity";
+import {
+  depositStatus,
+  withdrawalStatus,
+  type DepositRecord,
+  type WithdrawalRecord,
+} from "./wallet-activity";
 
 const balanceRow = z.object({ balance: z.number() });
 
@@ -46,5 +51,25 @@ export async function readDepositRecords(walletAddress: string): Promise<Deposit
     usdAmount: row.usd_amount,
     submittedAt: row.submittedAt,
     status: depositStatus(row.status, row.submittedAt, now),
+  }));
+}
+
+export async function readWithdrawalRecords(walletAddress: string): Promise<WithdrawalRecord[]> {
+  const profileId = await findProfileId(walletAddress);
+  if (profileId === null) return [];
+  const { data, error } = await supabaseAdmin
+    .from("withdrawal_orders")
+    .select("orderId, method, coin, network, bankName, amount, status, requestedAt")
+    .eq("profile_id", profileId)
+    .order("requestedAt", { ascending: false })
+    .limit(100);
+  if (error) throw new Error(error.message);
+  return data.map((row) => ({
+    orderId: row.orderId,
+    method: row.method === "banking" ? "Banking" : "Crypto",
+    source: row.method === "banking" ? row.bankName : `${row.coin} · ${row.network}`,
+    usdAmount: row.amount,
+    submittedAt: row.requestedAt,
+    status: withdrawalStatus(row.status),
   }));
 }

@@ -1,7 +1,9 @@
 import { AppShell } from "@/components/AppShell";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { WithdrawalBackLink } from "@/components/WithdrawalBackLink";
-import { useState, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import {
   Calculator,
   CircleDollarSign,
@@ -20,6 +22,14 @@ import { AppImage } from "@/components/AppImage";
 import { useWalletBalance, WalletBalance } from "@/components/WalletBalance";
 import bankAsset from "@/assets/withdraw-bank.webp";
 import frameAsset from "@/assets/notifications-background.webp";
+import { useWithdrawal } from "@/lib/use-withdrawal";
+import { withdrawalOptionsQuery } from "@/lib/withdrawal-query";
+import {
+  DEFAULT_TERMS,
+  validateWithdrawalAmount,
+  withdrawalFee,
+  withdrawalReceive,
+} from "@/lib/withdrawal";
 
 export const Route = createFileRoute("/withdraw/banking")({
   head: () => ({
@@ -42,9 +52,9 @@ export const Route = createFileRoute("/withdraw/banking")({
 });
 
 const GOLD = "var(--gold)";
-const FEE = 2;
 
-const formatUsd = (value: number) => value.toLocaleString("en-US");
+const formatUsd = (value: number) =>
+  value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 function BankingWithdrawal() {
   const [bankName, setBankName] = useState("");
@@ -52,9 +62,52 @@ function BankingWithdrawal() {
   const [accountName, setAccountName] = useState("");
   const [amount, setAmount] = useState("");
   const { balance } = useWalletBalance();
+  const { data: options } = useSuspenseQuery(withdrawalOptionsQuery());
+  const terms = options.banking;
+  const { submit, isPending } = useWithdrawal(() => {
+    setBankName("");
+    setAccountNumber("");
+    setAccountName("");
+    setAmount("");
+  });
 
   const amountValue = amount === "" ? 0 : Number(amount);
-  const receive = Math.max(0, amountValue - FEE);
+  const fee = withdrawalFee(amountValue, terms ?? DEFAULT_TERMS);
+  const receive = withdrawalReceive(amountValue, terms ?? DEFAULT_TERMS);
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (isPending) return;
+    if (!terms) {
+      toast.error("Banking withdrawal is not available right now.");
+      return;
+    }
+    if (balance === undefined) {
+      toast.error("Your balance is still loading. Please try again.");
+      return;
+    }
+    const error = !bankName.trim()
+      ? "Please enter your bank name."
+      : !/^\d{4,30}$/.test(accountNumber)
+        ? "Please enter a valid bank account number."
+        : !accountName.trim()
+          ? "Please enter the account holder name."
+          : validateWithdrawalAmount(amountValue, terms, balance);
+    if (error) {
+      toast.error(error);
+      return;
+    }
+    submit({
+      amount: amountValue,
+      fee,
+      destination: {
+        method: "banking",
+        bankName: bankName.trim(),
+        accountNumber,
+        accountHolder: accountName.trim(),
+      },
+    });
+  };
 
   return (
     <AppShell bare>
@@ -104,7 +157,7 @@ function BankingWithdrawal() {
             </section>
 
             {/* Form */}
-            <form className="mt-[11px] flex flex-col" onSubmit={(e) => e.preventDefault()} noValidate>
+            <form className="mt-[11px] flex flex-col" onSubmit={onSubmit} noValidate>
               <section
                 className="dp-glow-card-gold rounded-[18px]"
               >
@@ -184,7 +237,7 @@ function BankingWithdrawal() {
                   <div className="min-w-0">
                     <p className="text-[11px] leading-[1.3] text-muted-foreground">Transaction Fee</p>
                     <p className="truncate text-[15px] font-medium" style={{ color: GOLD }}>
-                      {formatUsd(FEE)} USD
+                      {formatUsd(fee)} USD
                     </p>
                   </div>
                 </div>
@@ -207,10 +260,11 @@ function BankingWithdrawal() {
 
               <button
                 type="submit"
+                disabled={isPending}
                 className="dp-gold-surface mx-[3px] mt-[12px] flex h-[44px] items-center justify-center gap-2 rounded-full text-[14px] font-bold text-on-gold"
               >
                 <Send className="h-5 w-5" strokeWidth={2.5} />
-                Confirm Withdrawal
+                {isPending ? "Submitting…" : "Confirm Withdrawal"}
               </button>
 
               <div className="mx-auto mt-[10px] flex w-full items-center justify-center gap-2 px-2 py-1">
@@ -263,6 +317,7 @@ function Field({
           type="text"
           {...(inputMode ? { inputMode } : {})}
           value={value}
+          maxLength={100}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           autoComplete="off"

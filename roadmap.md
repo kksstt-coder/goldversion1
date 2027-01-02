@@ -42,3 +42,5 @@
 - [x] The same real balance on Trade, the Buy/Sell window, Withdraw (with MAX) and Earn.
 
 - [x] Match Deposit and Withdrawal colors, card edges, controls and phone fitting; verified all six pages at 320, 402, 430 and desktop widths without changing money-movement logic.
+- [ ] Real Crypto/Banking withdrawals: amount held on submit, admin approve/reject, Withdrawal list in My Orders.
+- [ ] KYC: users submit identity documents; only an approved KYC may withdraw (admin reviews it).

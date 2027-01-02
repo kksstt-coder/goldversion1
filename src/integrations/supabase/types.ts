@@ -795,6 +795,23 @@ export type Database = {
         }
         Returns: Json
       }
+      submit_withdrawal_order: {
+        Args: {
+          p_account_holder?: string
+          p_account_number?: string
+          p_amount: number
+          p_bank_name?: string
+          p_daily_count?: number
+          p_daily_limit?: number
+          p_fee: number
+          p_method: string
+          p_network?: string
+          p_order_id: string
+          p_to_address?: string
+          p_wallet_address: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "user"

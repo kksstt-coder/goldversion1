@@ -1,7 +1,9 @@
 import { AppShell } from "@/components/AppShell";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { WithdrawalBackLink } from "@/components/WithdrawalBackLink";
-import { useState, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import {
   Calculator,
   Check,
@@ -23,7 +25,18 @@ import trc20Asset from "@/assets/withdraw-usdt-trc20.png";
 import erc20Asset from "@/assets/withdraw-usdt-erc20.png";
 import bep20Asset from "@/assets/withdraw-usdt-bep20.png";
 import { QrScanner } from "@/components/QrScanner";
-import { extractWalletAddress } from "@/lib/wallet-qr";
+import { extractWalletAddress, networkFromQr } from "@/lib/wallet-qr";
+import { useWithdrawal } from "@/lib/use-withdrawal";
+import { withdrawalOptionsQuery } from "@/lib/withdrawal-query";
+import {
+  DEFAULT_TERMS,
+  validateWithdrawalAddress,
+  validateWithdrawalAmount,
+  WITHDRAWAL_NETWORKS,
+  withdrawalFee,
+  withdrawalReceive,
+  type WithdrawalNetwork,
+} from "@/lib/withdrawal";
 
 export const Route = createFileRoute("/withdraw/crypto")({
   head: () => ({
@@ -48,28 +61,55 @@ export const Route = createFileRoute("/withdraw/crypto")({
 });
 
 const GOLD = "var(--gold)";
-const FEE = 2;
 
-const NETWORKS = ["TRC20", "ERC20", "BEP20"] as const;
-type Network = (typeof NETWORKS)[number];
-
-const NETWORK_LOGOS: Record<Network, string> = {
+const NETWORK_LOGOS: Record<WithdrawalNetwork, string> = {
   TRC20: trc20Asset,
   ERC20: erc20Asset,
   BEP20: bep20Asset,
 };
 
-const formatUsd = (value: number) => value.toLocaleString("en-US");
+const formatUsd = (value: number) =>
+  value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 function CryptoWithdrawal() {
-  const [network, setNetwork] = useState<Network>("TRC20");
+  const [network, setNetwork] = useState<WithdrawalNetwork>("TRC20");
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
   const { balance } = useWalletBalance();
   const [scanning, setScanning] = useState(false);
+  const [scannedNetwork, setScannedNetwork] = useState<string | null>(null);
+  const { data: options } = useSuspenseQuery(withdrawalOptionsQuery());
+  const terms = options.networks.find((item) => item.network === network);
+  const { submit, isPending } = useWithdrawal(() => {
+    setAddress("");
+    setScannedNetwork(null);
+    setAmount("");
+  });
 
   const amountValue = amount === "" ? 0 : Number(amount);
-  const receive = Math.max(0, amountValue - FEE);
+  const fee = withdrawalFee(amountValue, terms ?? DEFAULT_TERMS);
+  const receive = withdrawalReceive(amountValue, terms ?? DEFAULT_TERMS);
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (isPending) return;
+    if (!terms) {
+      toast.error(`${network} withdrawal is not available right now.`);
+      return;
+    }
+    if (balance === undefined) {
+      toast.error("Your balance is still loading. Please try again.");
+      return;
+    }
+    const error =
+      validateWithdrawalAddress(network, address, scannedNetwork) ??
+      validateWithdrawalAmount(amountValue, terms, balance);
+    if (error) {
+      toast.error(error);
+      return;
+    }
+    submit({ amount: amountValue, fee, destination: { method: "crypto", network, address } });
+  };
 
   return (
     <AppShell bare>
@@ -119,7 +159,7 @@ function CryptoWithdrawal() {
             </section>
 
             {/* Form */}
-            <form className="mt-[11px] flex flex-col" onSubmit={(e) => e.preventDefault()} noValidate>
+            <form className="mt-[11px] flex flex-col" onSubmit={onSubmit} noValidate>
               <section
                 className="dp-glow-card-gold rounded-[18px]"
               >
@@ -152,7 +192,7 @@ function CryptoWithdrawal() {
                       aria-labelledby="network-label"
                       className="mt-1.5 grid grid-cols-3 gap-2"
                     >
-                      {NETWORKS.map((n) => {
+                      {WITHDRAWAL_NETWORKS.map((n) => {
                         const selected = network === n;
                         return (
                           <button
@@ -186,7 +226,10 @@ function CryptoWithdrawal() {
                     label="Wallet Address"
                     placeholder="Enter your wallet address"
                     value={address}
-                    onChange={(v) => setAddress(v.trim())}
+                    onChange={(v) => {
+                      setAddress(v.trim());
+                      setScannedNetwork(null);
+                    }}
                     labelIcon={<Wallet className="h-6 w-6" />}
                     trailing={
                       <button
@@ -233,7 +276,7 @@ function CryptoWithdrawal() {
                   <div className="min-w-0">
                     <p className="text-[11px] leading-[1.3] text-muted-foreground">Transaction Fee</p>
                     <p className="truncate text-[15px] font-medium" style={{ color: GOLD }}>
-                      {formatUsd(FEE)} USD
+                      {formatUsd(fee)} USD
                     </p>
                   </div>
                 </div>
@@ -256,10 +299,11 @@ function CryptoWithdrawal() {
 
               <button
                 type="submit"
+                disabled={isPending}
                 className="dp-gold-surface mx-[3px] mt-[12px] flex h-[44px] items-center justify-center gap-2 rounded-full text-[14px] font-bold text-on-gold"
               >
                 <Send className="h-5 w-5" strokeWidth={2.5} />
-                Confirm Withdrawal
+                {isPending ? "Submitting…" : "Confirm Withdrawal"}
               </button>
 
               <div className="mx-auto mt-[10px] flex w-full items-center justify-center gap-2 px-2 py-1">
@@ -277,6 +321,7 @@ function CryptoWithdrawal() {
             onClose={() => setScanning(false)}
             onResult={(text) => {
               setAddress(extractWalletAddress(text));
+              setScannedNetwork(networkFromQr(text));
               setScanning(false);
             }}
           />

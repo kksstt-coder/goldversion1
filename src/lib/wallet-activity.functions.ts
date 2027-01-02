@@ -6,7 +6,7 @@ const input = z.object({ walletAddress: z.string().regex(TRON_WALLET_ADDRESS_PAT
 
 /**
  * Read-only. The owner accepted that, without a wallet signature, anyone who knows an address
- * can read its balance and deposit list. Never return TxIDs, slips, accounts or admin notes,
+ * can read its balance and order lists. Never return TxIDs, slips, accounts or admin notes,
  * and never let an unsigned address change anything.
  */
 export const getWalletBalance = createServerFn({ method: "POST" })
@@ -29,6 +29,18 @@ export const getDepositRecords = createServerFn({ method: "POST" })
       return await readDepositRecords(data.walletAddress);
     } catch (error) {
       console.error("[Wallet activity] Deposit records failed:", error);
+      throw new Error("Orders could not be loaded.");
+    }
+  });
+
+export const getWithdrawalRecords = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => input.parse(data))
+  .handler(async ({ data }) => {
+    const { readWithdrawalRecords } = await import("./wallet-activity.server");
+    try {
+      return await readWithdrawalRecords(data.walletAddress);
+    } catch (error) {
+      console.error("[Wallet activity] Withdrawal records failed:", error);
       throw new Error("Orders could not be loaded.");
     }
   });

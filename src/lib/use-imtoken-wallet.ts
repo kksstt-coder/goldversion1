@@ -135,6 +135,29 @@ export function useImTokenWallet() {
     }
   }, [loadNetwork]);
 
+  /** Asks the owner to sign a message; signing is free and moves nothing on the blockchain. */
+  const signMessage = useCallback(
+    async (
+      message: string,
+    ): Promise<{ ok: true; signature: string } | { ok: false; message: string }> => {
+      const adapter = adapterRef.current;
+      if (!adapter) return { ok: false, message: "Please connect your wallet." };
+      try {
+        return { ok: true, signature: await adapter.signMessage(message) };
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : "";
+        console.error("[Wallet] Signing failed:", reason);
+        return {
+          ok: false,
+          message: /reject|denied|cancel|declin/i.test(reason)
+            ? "Signature was declined in imToken."
+            : "imToken could not sign this request. Please update imToken and try again.",
+        };
+      }
+    },
+    [],
+  );
+
   const openInImToken = useCallback(async () => {
     const url = getImTokenStoreUrl(navigator.userAgent, navigator.maxTouchPoints);
     if (/android|iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
@@ -153,5 +176,6 @@ export function useImTokenWallet() {
     isMobile,
     connect,
     openInImToken,
+    signMessage,
   };
 }
