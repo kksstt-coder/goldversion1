@@ -139,6 +139,16 @@ function DepositPage() {
     }
   };
 
+  const copyMmk = async () => {
+    if (!mmk) return;
+    try {
+      await navigator.clipboard.writeText(mmk.replace(/,/g, ""));
+      toast.success("Amount copied");
+    } catch {
+      toast.error("Could not copy. Please copy it manually.");
+    }
+  };
+
   const onFile = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -294,15 +304,31 @@ function DepositPage() {
                   onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ""))}
                   className="h-full min-w-0 flex-1 bg-transparent px-[15px] text-[11.5px] text-foreground outline-hidden placeholder:text-muted-foreground"
                 />
-                {mmk && (
-                  <span className="shrink-0 pr-[10px] text-[10px] font-semibold whitespace-nowrap text-gold">
-                    = {mmk} MMK
-                  </span>
-                )}
                 <span className="flex h-full w-[46px] shrink-0 items-center justify-center border-l border-border text-[11px] font-medium text-foreground">
                   USDT
                 </span>
               </div>
+              {mmk && (
+                <div className="dp-field-surface mt-[8px] flex min-h-[44px] items-center justify-between gap-[10px] rounded-[10px] border border-border py-[6px] pr-[6px] pl-[12px]">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[8px] leading-[1.3] text-foreground/80">
+                      Amount to transfer
+                    </p>
+                    <p className="truncate text-[12px] leading-[1.35] font-semibold text-gold">
+                      {mmk} MMK
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Copy amount to transfer"
+                    onClick={copyMmk}
+                    className="dp-blue-btn flex h-[27px] shrink-0 items-center gap-[6px] rounded-[8px] border border-brand-blue px-[8px] text-[9.5px] font-semibold text-foreground"
+                  >
+                    <Copy className="size-[12px]" strokeWidth={2.4} />
+                    Copy
+                  </button>
+                </div>
+              )}
             </StepCard>
 
             <StepCard
