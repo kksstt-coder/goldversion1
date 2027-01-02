@@ -11,7 +11,10 @@ const line = z
   .regex(/^[^\r\n]+$/);
 
 const input = z.object({
-  signature: z.string().regex(/^(0x)?[0-9a-fA-F]{130}$/),
+  signature: z
+    .string()
+    .regex(/^(0x)?[0-9a-fA-F]{130}$/)
+    .nullable(),
   request: z.object({
     walletAddress: z.string().regex(TRON_WALLET_ADDRESS_PATTERN),
     requestId: z.string().uuid(),
@@ -43,7 +46,10 @@ export const getWithdrawalOptions = createServerFn({ method: "GET" }).handler(as
   }
 });
 
-/** The caller is proven by the wallet's signature over the exact request. */
+/**
+ * A given signature must match the exact request. Without one (some Android wallets cannot sign)
+ * the order is marked for the admin, and only an account whose KYC was unsigned too may send it.
+ */
 export const submitWithdrawal = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => input.parse(data))
   .handler(async ({ data }) => {

@@ -16,16 +16,19 @@ export function DepositBack({
   children,
   className,
   method = false,
+  fallback = method ? "/" : "/deposit",
 }: {
   children: ReactNode;
   className: string;
   method?: boolean;
+  /** Where Back goes when the page was opened directly. */
+  fallback?: "/" | "/deposit" | "/profile";
 }) {
   const router = useRouter();
   const canGoBack = useCanGoBack();
   return (
     <Link
-      to={method ? "/" : "/deposit"}
+      to={fallback}
       replace
       aria-label="Back"
       className={className}

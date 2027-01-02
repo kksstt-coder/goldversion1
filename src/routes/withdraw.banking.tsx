@@ -48,6 +48,12 @@ export const Route = createFileRoute("/withdraw/banking")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(withdrawalOptionsQuery()),
+  errorComponent: () => (
+    <AppShell>
+      <p>Withdrawal details could not load. Please refresh.</p>
+    </AppShell>
+  ),
   component: BankingWithdrawal,
 });
 
@@ -64,7 +70,7 @@ function BankingWithdrawal() {
   const { balance } = useWalletBalance();
   const { data: options } = useSuspenseQuery(withdrawalOptionsQuery());
   const terms = options.banking;
-  const { submit, isPending } = useWithdrawal(() => {
+  const { submit, isPending, checkKyc } = useWithdrawal(() => {
     setBankName("");
     setAccountNumber("");
     setAccountName("");
@@ -77,7 +83,7 @@ function BankingWithdrawal() {
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (isPending) return;
+    if (isPending || !checkKyc()) return;
     if (!terms) {
       toast.error("Banking withdrawal is not available right now.");
       return;

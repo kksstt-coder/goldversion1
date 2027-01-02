@@ -35,16 +35,12 @@ export function isTronChecksumValid(address: string): boolean {
 
 /** The address of a public key (65 bytes, uncompressed). */
 export function tronAddressOf(publicKey: Uint8Array): string {
-  return withChecksum(
-    concatBytes(Uint8Array.of(0x41), keccak_256(publicKey.slice(1)).slice(-20)),
-  );
+  return withChecksum(concatBytes(Uint8Array.of(0x41), keccak_256(publicKey.slice(1)).slice(-20)));
 }
 
 export function hashTronMessage(message: string): Uint8Array {
   const body = utf8ToBytes(message);
-  return keccak_256(
-    concatBytes(utf8ToBytes(`\x19TRON Signed Message:\n${body.length}`), body),
-  );
+  return keccak_256(concatBytes(utf8ToBytes(`\x19TRON Signed Message:\n${body.length}`), body));
 }
 
 export function isSignedByTronWallet(

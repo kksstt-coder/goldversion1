@@ -3,6 +3,7 @@ import { bytesToHex } from "@noble/hashes/utils";
 import { utils } from "tronweb";
 import { describe, expect, it } from "vitest";
 import { isSignedByTronWallet, isTronChecksumValid, tronAddressOf } from "@/lib/tron-signature";
+import { kycBlock } from "@/lib/kyc";
 import { withdrawalStatus } from "@/lib/wallet-activity";
 import { networkFromQr } from "@/lib/wallet-qr";
 import {
@@ -87,4 +88,10 @@ it("shows the admin's decision on a withdrawal record", () => {
     "Successful",
     "Failed",
   ]);
+});
+
+it("lets an account withdraw only once its KYC is approved", () => {
+  expect(kycBlock("approved")).toBeNull();
+  for (const status of ["none", "pending", "rejected"] as const)
+    expect(kycBlock(status)).not.toBeNull();
 });

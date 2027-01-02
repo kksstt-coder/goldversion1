@@ -23,6 +23,8 @@ const ORDER_ERRORS: Record<string, string> = {
   INSUFFICIENT_BALANCE: "Insufficient balance.",
   DAILY_LIMIT: "Daily withdrawal limit reached.",
   DAILY_COUNT: "Daily withdrawal count reached. Please try again tomorrow.",
+  KYC_REQUIRED: "Please complete KYC verification before withdrawing.",
+  SIGNATURE_REQUIRED: "This account needs a wallet signature to withdraw. Please update imToken.",
   NO_ACCOUNT: "Account not found. Please reconnect your wallet.",
 };
 
@@ -93,15 +95,18 @@ export async function readWithdrawalOptions(): Promise<WithdrawalOptions> {
 }
 
 /**
- * Records a pending withdrawal and holds its amount. The wallet's signature is checked first:
- * an address is public, so without it anyone could send another person's balance to themselves.
+ * Records a pending withdrawal and holds its amount, only for an account with an approved KYC.
+ * An address is public, so an order without the wallet's signature is flagged for the admin.
  */
 export async function createWithdrawal(
   request: WithdrawalRequest,
-  signature: string,
+  signature: string | null,
 ): Promise<WithdrawalResult> {
   try {
-    if (!isSignedByTronWallet(withdrawalMessage(request), signature, request.walletAddress))
+    if (
+      signature !== null &&
+      !isSignedByTronWallet(withdrawalMessage(request), signature, request.walletAddress)
+    )
       return fail("The wallet signature could not be verified. Please try again.");
 
     const { options, dailyLimit, dailyCount } = await readSettings();
@@ -132,6 +137,7 @@ export async function createWithdrawal(
       p_method: to.method,
       p_amount: request.amount,
       p_fee: request.fee,
+      p_signed: signature !== null,
       ...(to.method === "crypto"
         ? { p_network: to.network, p_to_address: to.address }
         : {

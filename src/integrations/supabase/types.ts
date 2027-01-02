@@ -287,6 +287,79 @@ export type Database = {
         }
         Relationships: []
       }
+      kyc_submissions: {
+        Row: {
+          back_path: string | null
+          created_at: string
+          document_number: string
+          document_type: string
+          front_path: string
+          full_name: string
+          handled_at: string | null
+          handled_by: string | null
+          id: number
+          note: string
+          profile_id: number
+          selfie_path: string
+          status: string
+          submitted_at: string
+          updated_at: string
+          wallet_signed: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          back_path?: string | null
+          created_at?: string
+          document_number: string
+          document_type: string
+          front_path: string
+          full_name: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: never
+          note?: string
+          profile_id: number
+          selfie_path: string
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          wallet_signed?: boolean
+        }
+        Update: {
+          back_path?: string | null
+          created_at?: string
+          document_number?: string
+          document_type?: string
+          front_path?: string
+          full_name?: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: never
+          note?: string
+          profile_id?: number
+          selfie_path?: string
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          wallet_signed?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kyc_submissions_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "admin_user_rows"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kyc_submissions_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           account_id: string
@@ -741,6 +814,10 @@ export type Database = {
       }
     }
     Functions: {
+      admin_kyc_action: {
+        Args: { p_action: string; p_id: number; p_note?: string }
+        Returns: undefined
+      }
       admin_list: {
         Args: {
           p_filters?: Json
@@ -807,6 +884,7 @@ export type Database = {
           p_method: string
           p_network?: string
           p_order_id: string
+          p_signed: boolean
           p_to_address?: string
           p_wallet_address: string
         }

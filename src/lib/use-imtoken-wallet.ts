@@ -139,19 +139,25 @@ export function useImTokenWallet() {
   const signMessage = useCallback(
     async (
       message: string,
-    ): Promise<{ ok: true; signature: string } | { ok: false; message: string }> => {
+    ): Promise<
+      | { ok: true; signature: string }
+      | { ok: false; message: string; canContinueUnsigned: boolean }
+    > => {
       const adapter = adapterRef.current;
-      if (!adapter) return { ok: false, message: "Please connect your wallet." };
+      if (!adapter) return { ok: false, message: "Please connect your wallet.", canContinueUnsigned: false };
       try {
         return { ok: true, signature: await adapter.signMessage(message) };
       } catch (err) {
         const reason = err instanceof Error ? err.message : "";
         console.error("[Wallet] Signing failed:", reason);
+        const declined = /reject|denied|cancel|declin|取消|拒绝/i.test(reason);
+        // Some imToken versions on Android have no message signing at all.
         return {
           ok: false,
-          message: /reject|denied|cancel|declin/i.test(reason)
+          message: declined
             ? "Signature was declined in imToken."
-            : "imToken could not sign this request. Please update imToken and try again.",
+            : "imToken could not sign this request. Continue without a signature?",
+          canContinueUnsigned: !declined,
         };
       }
     },

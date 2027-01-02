@@ -57,6 +57,12 @@ export const Route = createFileRoute("/withdraw/crypto")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(withdrawalOptionsQuery()),
+  errorComponent: () => (
+    <AppShell>
+      <p>Withdrawal details could not load. Please refresh.</p>
+    </AppShell>
+  ),
   component: CryptoWithdrawal,
 });
 
@@ -80,7 +86,7 @@ function CryptoWithdrawal() {
   const [scannedNetwork, setScannedNetwork] = useState<string | null>(null);
   const { data: options } = useSuspenseQuery(withdrawalOptionsQuery());
   const terms = options.networks.find((item) => item.network === network);
-  const { submit, isPending } = useWithdrawal(() => {
+  const { submit, isPending, checkKyc } = useWithdrawal(() => {
     setAddress("");
     setScannedNetwork(null);
     setAmount("");
@@ -92,7 +98,7 @@ function CryptoWithdrawal() {
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (isPending) return;
+    if (isPending || !checkKyc()) return;
     if (!terms) {
       toast.error(`${network} withdrawal is not available right now.`);
       return;

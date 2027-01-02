@@ -15,7 +15,10 @@ export const Route = createFileRoute("/orders")({
   head: () => ({
     meta: [
       { title: "My Orders — GoldVault Exchange" },
-      { name: "description", content: "Your GoldVault deposit and withdrawal orders and their current status." },
+      {
+        name: "description",
+        content: "Your GoldVault deposit and withdrawal orders and their current status.",
+      },
       { property: "og:title", content: "My Orders — GoldVault Exchange" },
       {
         property: "og:description",
@@ -71,16 +74,8 @@ function OrdersPage() {
           <h1 className="truncate text-xl font-extrabold">My Orders</h1>
         </div>
 
-        <OrderSection
-          id="deposit-orders"
-          title="Deposit"
-          query={deposits}
-        />
-        <OrderSection
-          id="withdrawal-orders"
-          title="Withdrawal"
-          query={withdrawals}
-        />
+        <OrderSection id="deposit-orders" title="Deposit" query={deposits} />
+        <OrderSection id="withdrawal-orders" title="Withdrawal" query={withdrawals} />
       </div>
     </AppShell>
   );
@@ -128,7 +123,11 @@ function OrderSection({
           </button>
         </div>
       ) : (
-        <div role="status" aria-label={`Loading ${title.toLowerCase()} orders`} className="space-y-3">
+        <div
+          role="status"
+          aria-label={`Loading ${title.toLowerCase()} orders`}
+          className="space-y-3"
+        >
           {[0, 1, 2].map((row) => (
             <div
               key={row}
@@ -152,7 +151,9 @@ function OrderRow({
     <li className="rounded-2xl border border-gold-line bg-panel-gradient p-3.5">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold">{order.method} {kind}</p>
+          <p className="truncate text-sm font-bold">
+            {order.method} {kind}
+          </p>
           <p className="truncate text-xs text-muted-foreground">{order.source}</p>
         </div>
         <span

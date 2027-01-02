@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { AppImage } from "@/components/AppImage";
+import type { KycStatus } from "@/lib/kyc";
+import { kycStatusQuery } from "@/lib/kyc-query";
+import { useWallet } from "@/lib/wallet-context";
 import kycBg from "@/assets/kyc-card-background.webp";
 
 const GOLD = "url(#profile-menu-gold)";
@@ -86,8 +90,17 @@ const MENU: { title: string; icon: ReactNode; to?: "/orders" }[] = [
   },
 ];
 
-/** KYC card and account rows on Profile. Only My Orders is linked so far. */
+const KYC_LABEL: Record<KycStatus, string> = {
+  none: "Verify Now",
+  pending: "In Review",
+  approved: "Verified",
+  rejected: "Verify Again",
+};
+
+/** KYC card and account rows on Profile. Only KYC and My Orders are linked so far. */
 export function ProfileMenu() {
+  const { address } = useWallet();
+  const { data: kyc = "none" } = useQuery(kycStatusQuery(address));
   return (
     <div className="space-y-3">
       <svg width="0" height="0" className="absolute" aria-hidden="true">
@@ -120,13 +133,13 @@ export function ProfileMenu() {
             Verify your identity to unlock all features
           </p>
         </div>
-        <button
-          type="button"
+        <Link
+          to="/kyc"
           className="relative inline-flex h-8 items-center gap-0.5 rounded-full bg-gold-gradient pr-1.5 pl-2.5 text-[11px] font-bold whitespace-nowrap text-primary-foreground shadow-gold transition-transform after:absolute after:-inset-2 active:scale-[0.97] min-[390px]:h-9 min-[390px]:pr-2 min-[390px]:pl-3 min-[390px]:text-xs"
         >
-          Verify Now
+          {KYC_LABEL[kyc]}
           <ChevronRight className="size-3.5 shrink-0" strokeWidth={3} aria-hidden="true" />
-        </button>
+        </Link>
       </section>
 
       <ul className="space-y-3">
