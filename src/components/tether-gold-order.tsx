@@ -22,6 +22,7 @@ import {
   validateOrder,
   type OrderSide,
 } from '@/lib/trade-order';
+import { useTradeExecution } from '@/lib/use-trade-execution';
 
 type OrderStage = 'setup' | 'trading' | 'result';
 interface TetherGoldOrderProps { market: TradeMarket; balance: ReactNode; onTradingChange?: (trading: boolean) => void }
@@ -60,11 +61,13 @@ export function TetherGoldOrder({ market, balance, onTradingChange }: TetherGold
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [openPrice, setOpenPrice] = useState<number | null>(null);
   const [remaining, setRemaining] = useState(0);
+  const [orderId, setOrderId] = useState<string | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const touchY = useRef(0);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   // Priced from the moment Trade opens, so the window never waits for its first quote.
   const quotes = useBinanceLiveQuotes(true, { partial: true });
+  const { startTrade, settleTrade } = useTradeExecution();
   const quote = quotes[market.id];
   const amount = clampAmount(amountText === '' ? undefined : Number(amountText));
   const assetTitle = market.id === 'XAUTUSD' ? 'Tether Gold' : market.label;
@@ -81,15 +84,20 @@ export function TetherGoldOrder({ market, balance, onTradingChange }: TetherGold
 
   useEffect(() => {
     if (stage !== 'trading' || startedAt === null) return;
+    let settled = false;
     const tick = () => {
       const left = secondsLeft(startedAt, Date.now(), seconds);
       setRemaining(left);
-      if (left <= 0) setStage('result');
+      if (left > 0 || settled) return;
+      settled = true;
+      setStage('result');
+      // The stake returns with its profit; a failed settle is retried on the next visit.
+      if (orderId) void settleTrade(orderId);
     };
     const id = window.setInterval(tick, 250);
     tick();
     return () => window.clearInterval(id);
-  }, [stage, startedAt, seconds]);
+  }, [stage, startedAt, seconds, orderId, settleTrade]);
 
   function reset() {
     setStage('setup');
@@ -98,6 +106,7 @@ export function TetherGoldOrder({ market, balance, onTradingChange }: TetherGold
     setStartedAt(null);
     setOpenPrice(null);
     setRemaining(0);
+    setOrderId(null);
   }
 
   function changeOpen(next: boolean) {
@@ -106,11 +115,15 @@ export function TetherGoldOrder({ market, balance, onTradingChange }: TetherGold
     if (!next) reset();
   }
 
-  function startOrder() {
+  async function startOrder() {
     const error = validateOrder(selectedSeconds, Number(amountText));
     if (error) { toast.error(error, { duration: 2500 }); return; }
     // A remembered price is for display only; an order opens at a price received now.
     if (!quote || quote.saved) return;
+    // The stake leaves the real balance here; the window only opens once it has.
+    const outcome = await startTrade({ amount, durationSeconds: seconds, market: market.id });
+    if (!outcome.ok) { toast.error(outcome.message, { duration: 2500 }); return; }
+    setOrderId(outcome.orderId);
     setOpenPrice(quote.price);
     setStartedAt(Date.now());
     setRemaining(seconds);

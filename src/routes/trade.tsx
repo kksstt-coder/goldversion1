@@ -10,6 +10,7 @@ import { TradingViewChart, TradingViewQuote } from "@/components/TradingViewChar
 import { WalletBalance } from "@/components/WalletBalance";
 import { MarketPicker } from "@/components/MarketPicker";
 import { TetherGoldOrder } from "@/components/tether-gold-order";
+import { usePendingTradeSettlement } from "@/lib/use-pending-trades";
 import { getLiveQuotes } from "@/lib/live-quotes.functions";
 import { liveQuotesOptions } from "@/lib/live-quotes-query";
 import { seedQuotes } from "@/lib/quote-cache";
@@ -45,6 +46,7 @@ export const Route = createFileRoute("/trade")({
 
 function TradePage() {
   const client = useQueryClient();
+  usePendingTradeSettlement();
   const serverQuotes = Route.useLoaderData();
   useEffect(() => seedQuotes(client, serverQuotes), [client, serverQuotes]);
   const [interval, setInterval] = useState<keyof typeof INTERVALS>("4h");

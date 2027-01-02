@@ -334,10 +334,13 @@ export type Database = {
         Row: {
           amount_usd: number
           created_at: string
+          duration_seconds: number | null
           id: number
+          market: string
           order_id: string
           profile_id: number
           profit_usd: number
+          settled_at: string | null
           status: string
           updated_at: string
         }
@@ -345,20 +348,26 @@ export type Database = {
         Insert: {
           amount_usd?: number
           created_at?: string
+          duration_seconds?: number | null
           id?: never
+          market?: string
           order_id: string
           profile_id: number
           profit_usd?: number
+          settled_at?: string | null
           status?: string
           updated_at?: string
         }
         Update: {
           amount_usd?: number
           created_at?: string
+          duration_seconds?: number | null
           id?: never
+          market?: string
           order_id?: string
           profile_id?: number
           profit_usd?: number
+          settled_at?: string | null
           status?: string
           updated_at?: string
         }
@@ -771,6 +780,21 @@ export type Database = {
       }
       my_wallet_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       owns_profile: { Args: { p_id: number }; Returns: boolean }
+      pending_trade_orders: {
+        Args: { p_wallet_address: string }
+        Returns: Json
+      }
+      settle_trade_order: { Args: { p_order_id: string }; Returns: Json }
+      start_trade_order: {
+        Args: {
+          p_amount: number
+          p_duration_seconds: number
+          p_market: string
+          p_profit_usd: number
+          p_wallet_address: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "user"
