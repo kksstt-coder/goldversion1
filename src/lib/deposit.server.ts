@@ -4,7 +4,6 @@ import {
   DEPOSIT_NETWORKS,
   normalizeTxId,
   SAMPLE_BANKS,
-  SAMPLE_WALLETS,
   transferAmount,
   validateLimits,
   validateSlip,
@@ -22,7 +21,7 @@ const CHANGED = "Deposit details have changed. Please refresh and check them aga
 const isDepositNetwork = (value: string): value is DepositNetwork =>
   (DEPOSIT_NETWORKS as readonly string[]).includes(value);
 
-/** What the admin panel has switched on; the samples stand in only while its lists are empty. */
+/** What the admin panel has switched on; sample banks stand in only while its bank list is empty. */
 export async function readDepositOptions(): Promise<DepositOptions> {
   const [banks, wallets, settings] = await Promise.all([
     supabaseAdmin.from("deposit_banks").select("*").order("sort_order").order("id"),
@@ -72,13 +71,11 @@ export async function readDepositOptions(): Promise<DepositOptions> {
     wallets:
       general["cryptoEnabled"] === false
         ? []
-        : wallets.data.length === 0
-          ? SAMPLE_WALLETS
-          : wallets.data.flatMap((row) =>
-              row.active && isDepositNetwork(row.network)
-                ? [{ network: row.network, address: row.address, min: row.min, max: row.max }]
-                : [],
-            ),
+        : wallets.data.flatMap((row) =>
+            row.active && isDepositNetwork(row.network)
+              ? [{ network: row.network, address: row.address, min: row.min, max: row.max }]
+              : [],
+          ),
   };
 }
 

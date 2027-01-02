@@ -205,6 +205,16 @@ function CryptoDepositPage() {
             </div>
           </div>
 
+          {options.wallets.length === 0 ? (
+            <section className="dp-glow-card rounded-[18px] px-[14px] py-[18px] text-center">
+              <p className="text-[13px] font-semibold text-foreground">
+                Crypto deposit is not available right now.
+              </p>
+              <p className="mt-[6px] text-[9.5px] leading-[1.5] text-foreground/85">
+                Our team has not added a receiving wallet address yet. Please try again later.
+              </p>
+            </section>
+          ) : (
           <form className="flex flex-col gap-[11px]" onSubmit={onSubmit}>
             <StepCard
               step={1}
@@ -323,6 +333,7 @@ function CryptoDepositPage() {
               Your deposit will be manually confirmed by our team.
             </p>
           </form>
+          )}
         </div>
       </main>
     </DepositFrame>

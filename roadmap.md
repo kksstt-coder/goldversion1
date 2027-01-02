@@ -48,3 +48,4 @@
 - [ ] Confirm wallet signing on real iPhone and Android imToken (needs the user).
 - [x] Banking Deposit follows each bank's own currency, exchange rate, rounding and limits; Thailand/Singapore sample banks added switched off.
 - [ ] Owner: replace sample Thailand/Singapore accounts with real ones, set the KBZ rate, and switch Banking on in the admin panel.
+- [x] Remove sample crypto wallet addresses; show an unavailable message until the admin panel adds real ones.

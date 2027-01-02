@@ -65,23 +65,6 @@ export const SAMPLE_BANKS: DepositBank[] = [
   sampleBank("AGD Bank", "Your Trusted Partner", "6234 5678 9017"),
 ];
 
-/** Sample addresses, shown only while the admin panel has none. */
-export const SAMPLE_WALLETS: DepositWallet[] = [
-  { network: "TRC20", address: "TQ8f7h2K9vG4jzPqLmY6sD3kFh6eZ1mN2p", min: null, max: null },
-  {
-    network: "ERC20",
-    address: "0x7aC4e19B52dF08a63E1c9D4b7F20A5e8C36d1B94",
-    min: null,
-    max: null,
-  },
-  {
-    network: "BEP20",
-    address: "0x3E9b61F4a8D27c05B1e6A93f4C8d02E7b5A1f6D8",
-    min: null,
-    max: null,
-  },
-];
-
 /** The typed amount as a number; null unless it is positive with at most 6 decimals. */
 export function parseAmount(raw: string): number | null {
   const text = raw.replace(/,/g, "").trim();
