@@ -7,6 +7,7 @@ import balanceFrame from "@/assets/trade-balance-frame.webp";
 import type { CSSProperties } from "react";
 import { TRADE_MARKETS, INTERVALS, type ChartStyle } from "@/lib/trading-chart";
 import { TradingViewChart, TradingViewQuote } from "@/components/TradingViewChart";
+import { WalletBalance } from "@/components/WalletBalance";
 import { MarketPicker } from "@/components/MarketPicker";
 import { TetherGoldOrder } from "@/components/tether-gold-order";
 import { getLiveQuotes } from "@/lib/live-quotes.functions";
@@ -61,7 +62,7 @@ function TradePage() {
             <Wallet className="size-4 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0 border-l border-border pl-2">
               <p className="text-[10px] leading-tight text-muted-foreground">Wallet Balance</p>
-              <p className="text-sm font-bold leading-tight tabular-nums whitespace-nowrap">$1,250.00</p>
+              <p className="text-sm font-bold leading-tight tabular-nums whitespace-nowrap">$<WalletBalance /></p>
             </div>
           </section>
         </div>
@@ -86,7 +87,7 @@ function TradePage() {
           </div>
         </div>
         <TradingViewChart symbol={market.tv} interval={interval} style={chartStyle} />
-        <TetherGoldOrder market={market} onTradingChange={setTrading} />
+        <TetherGoldOrder market={market} balance={<WalletBalance />} onTradingChange={setTrading} />
       </div>
     </AppShell>
   );

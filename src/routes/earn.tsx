@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { WalletBalance } from "@/components/WalletBalance";
 import { AppImage } from "@/components/AppImage";
 import heroArt from "@/assets/earn-growth-coins.webp";
 import diamondArt from "@/assets/earn-plan-diamond.webp";
@@ -177,7 +178,7 @@ function Portfolio() {
             <Wallet className="size-3 shrink-0 text-primary" />
             Available Balance
           </p>
-          <p className="text-[15px] leading-tight font-bold tracking-tight text-primary">$1,375.00</p>
+          <p className="text-[15px] leading-tight font-bold tracking-tight text-primary">$<WalletBalance /></p>
         </div>
       </div>
     </section>

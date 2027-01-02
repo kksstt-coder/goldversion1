@@ -1,5 +1,5 @@
 import { ArrowDownRight, ArrowUpRight, Minus, Plus } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { toast } from 'sonner';
 import { Dialog, DialogClose, DialogDescription, DialogPortal, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -7,7 +7,6 @@ import type { TradeMarket } from '@/lib/trading-chart';
 import { useBinanceLiveQuotes } from '@/lib/use-binance-live-quotes';
 import { focusWithoutPan, useVisibleArea } from '@/lib/use-visible-area';
 import {
-  AVAILABLE_BALANCE,
   FEE,
   MAX_AMOUNT,
   MIN_AMOUNT,
@@ -25,7 +24,7 @@ import {
 } from '@/lib/trade-order';
 
 type OrderStage = 'setup' | 'trading' | 'result';
-interface TetherGoldOrderProps { market: TradeMarket; onTradingChange?: (trading: boolean) => void }
+interface TetherGoldOrderProps { market: TradeMarket; balance: ReactNode; onTradingChange?: (trading: boolean) => void }
 interface Figure { label: string; value: string }
 
 function TetherGoldIcon() {
@@ -51,7 +50,7 @@ function TradeFigures({ figures }: { figures: readonly Figure[] }) {
 }
 
 /** The supplied golden-trade-countdown window, hosted in the existing Buy/Sell dialog. */
-export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProps) {
+export function TetherGoldOrder({ market, balance, onTradingChange }: TetherGoldOrderProps) {
   const [open, setOpen] = useState(false);
   const [side, setSide] = useState<OrderSide>('buy');
   const [stage, setStage] = useState<OrderStage>('setup');
@@ -208,7 +207,7 @@ export function TetherGoldOrder({ market, onTradingChange }: TetherGoldOrderProp
                   />
                   <button type="button" aria-label="Increase amount" disabled={amount >= MAX_AMOUNT} onClick={() => setAmountText(String(clampAmount(amount + 1)))} className="gt-step"><Plus aria-hidden="true" /></button>
                 </div>
-                <div className="gt-available-row"><span>Available Balance:</span><span>{AVAILABLE_BALANCE.toFixed(2)} USDT</span></div>
+                <div className="gt-available-row"><span>Available Balance:</span><span>{balance} USDT</span></div>
                 <button type="button" className="gt-continue" onClick={startOrder} disabled={!quote || quote.saved}>Continue</button>
               </>
             )}

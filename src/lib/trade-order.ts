@@ -9,7 +9,6 @@ export const DEFAULT_DURATION = 120;
 export const MIN_AMOUNT = 1;
 export const MAX_AMOUNT = Number.MAX_SAFE_INTEGER;
 export const FEE = 0;
-export const AVAILABLE_BALANCE = 0;
 export type OrderSide = 'buy' | 'sell';
 
 export function validateOrder(seconds: number | null, amount: number): string | null {

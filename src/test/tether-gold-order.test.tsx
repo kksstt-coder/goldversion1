@@ -19,7 +19,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 function renderOrder() {
-  render(<TetherGoldOrder market={TRADE_MARKETS[0]!} />);
+  render(<TetherGoldOrder market={TRADE_MARKETS[0]!} balance="500.00" />);
 }
 function prepareOrder(seconds = 120, amount = '3000') {
   fireEvent.click(screen.getByRole('radio', { name: new RegExp(`^${seconds} s `) }));

@@ -38,3 +38,5 @@
 - [x] Banking Deposit: account details appear only after a bank is chosen, amount entered in USDT with the MMK total shown in the same field at 6,000 per USDT (sample accounts for all six banks).
 - [x] Trade window price: fetched with the page, streamed at once, last real price remembered, loading shimmer instead of a dash; Banking Deposit transfer amount and Copy verified on phone widths.
 - [x] One GV account per wallet address: connecting the same wallet on any phone returns to the same account and Joined At date, without a signature.
+- [x] Profile balance reads the real ledger; My Orders lists deposits as Pending, Successful, Failed or Expired (15 minutes without an admin action).
+- [x] The same real balance on Trade, the Buy/Sell window, Withdraw (with MAX) and Earn.

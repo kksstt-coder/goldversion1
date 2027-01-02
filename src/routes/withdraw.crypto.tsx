@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { AppImage } from "@/components/AppImage";
+import { useWalletBalance, WalletBalance } from "@/components/WalletBalance";
 import walletAsset from "@/assets/withdraw-wallet.webp";
 import frameAsset from "@/assets/withdraw-frame.webp";
 import trc20Asset from "@/assets/withdraw-usdt-trc20.png";
@@ -46,7 +47,6 @@ export const Route = createFileRoute("/withdraw/crypto")({
 });
 
 const GOLD = "var(--gold)";
-const BALANCE = 1250;
 const FEE = 2;
 
 const NETWORKS = ["TRC20", "ERC20", "BEP20"] as const;
@@ -64,6 +64,7 @@ function CryptoWithdrawal() {
   const [network, setNetwork] = useState<Network>("TRC20");
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
+  const { balance } = useWalletBalance();
   const [scanning, setScanning] = useState(false);
 
   const amountValue = amount === "" ? 0 : Number(amount);
@@ -111,7 +112,7 @@ function CryptoWithdrawal() {
                   <span className="truncate">Available Balance</span>
                 </p>
                 <p className="mt-1 truncate text-[23px] font-semibold leading-none">
-                  {formatUsd(BALANCE)} <span className="text-[18px]">USD</span>
+                  <WalletBalance /> <span className="text-[18px]">USD</span>
                 </p>
               </div>
             </section>
@@ -209,7 +210,8 @@ function CryptoWithdrawal() {
                     trailing={
                       <button
                         type="button"
-                        onClick={() => setAmount(String(BALANCE))}
+                        disabled={balance === undefined}
+                        onClick={() => setAmount(String(Math.floor(balance ?? 0)))}
                         className="-mr-2.5 flex h-8 items-center rounded-full border-[1.5px] px-3.5 text-[15px] font-semibold"
                         style={{ borderColor: GOLD, color: GOLD }}
                       >

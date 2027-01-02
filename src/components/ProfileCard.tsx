@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CalendarDays, Check, Coins, Copy, Crown, User, Wallet } from "lucide-react";
 import { AppImage } from "@/components/AppImage";
+import { WalletBalance } from "@/components/WalletBalance";
 import cardBg from "@/assets/profile-card-background.webp";
 import { useWallet } from "@/lib/wallet-context";
 import { formatJoinedAt } from "@/lib/wallet-account";
@@ -9,7 +10,7 @@ function shortAddress(address: string) {
   return address.length > 16 ? `${address.slice(0, 5)}…${address.slice(-3)}` : address;
 }
 
-/** Profile header card. Only the wallet address is real; the rest is display-only until accounts exist. */
+/** Profile header card. The VIP level and Active label are still display-only. */
 export function ProfileCard() {
   const { address, profile, accountError } = useWallet();
   const [copied, setCopied] = useState(false);
@@ -100,10 +101,12 @@ export function ProfileCard() {
           </div>
         </div>
         <div className="flex min-w-0 items-center gap-1 px-1.5 min-[390px]:gap-1.5 min-[390px]:px-2.5">
-          <Coins className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+          <Coins className="hidden size-3.5 shrink-0 text-primary min-[390px]:block" aria-hidden="true" />
           <div className="min-w-0">
             <dt className="text-[10px] leading-tight text-muted-foreground">Balance</dt>
-            <dd className="truncate text-xs leading-snug font-extrabold text-primary">0.00 USDT</dd>
+            <dd className="text-[11px] leading-tight font-extrabold text-primary min-[390px]:text-xs">
+              <WalletBalance /> USDT
+            </dd>
           </div>
         </div>
       </dl>

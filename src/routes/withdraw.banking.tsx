@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { AppImage } from "@/components/AppImage";
+import { useWalletBalance, WalletBalance } from "@/components/WalletBalance";
 import bankAsset from "@/assets/withdraw-bank.webp";
 import frameAsset from "@/assets/withdraw-frame.webp";
 
@@ -41,7 +42,6 @@ export const Route = createFileRoute("/withdraw/banking")({
 });
 
 const GOLD = "var(--gold)";
-const BALANCE = 1250;
 const FEE = 2;
 
 const formatUsd = (value: number) => value.toLocaleString("en-US");
@@ -51,6 +51,7 @@ function BankingWithdrawal() {
   const [accountNumber, setAccountNumber] = useState("");
   const [accountName, setAccountName] = useState("");
   const [amount, setAmount] = useState("");
+  const { balance } = useWalletBalance();
 
   const amountValue = amount === "" ? 0 : Number(amount);
   const receive = Math.max(0, amountValue - FEE);
@@ -97,7 +98,7 @@ function BankingWithdrawal() {
                   <span className="truncate">Available Balance</span>
                 </p>
                 <p className="mt-1 truncate text-[23px] font-semibold leading-none">
-                  {formatUsd(BALANCE)} <span className="text-[18px]">USD</span>
+                  <WalletBalance /> <span className="text-[18px]">USD</span>
                 </p>
               </div>
             </section>
@@ -162,7 +163,8 @@ function BankingWithdrawal() {
                     trailing={
                       <button
                         type="button"
-                        onClick={() => setAmount(String(BALANCE))}
+                        disabled={balance === undefined}
+                        onClick={() => setAmount(String(Math.floor(balance ?? 0)))}
                         className="-mr-2.5 flex h-8 items-center rounded-full border-[1.5px] px-3.5 text-[15px] font-semibold"
                         style={{ borderColor: GOLD, color: GOLD }}
                       >

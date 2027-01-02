@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { AppImage } from "@/components/AppImage";
 import kycBg from "@/assets/kyc-card-background.webp";
@@ -14,9 +15,10 @@ const outline = {
   strokeLinejoin: "round",
 } as const;
 
-const MENU: { title: string; icon: ReactNode }[] = [
+const MENU: { title: string; icon: ReactNode; to?: "/orders" }[] = [
   {
     title: "My Orders",
+    to: "/orders",
     icon: (
       <g {...outline}>
         <rect x="4" y="4" width="24" height="24" rx="3.5" />
@@ -84,7 +86,7 @@ const MENU: { title: string; icon: ReactNode }[] = [
   },
 ];
 
-/** KYC card and account rows on Profile. Look-only for now: nothing here is linked yet. */
+/** KYC card and account rows on Profile. Only My Orders is linked so far. */
 export function ProfileMenu() {
   return (
     <div className="space-y-3">
@@ -128,20 +130,32 @@ export function ProfileMenu() {
       </section>
 
       <ul className="space-y-3">
-        {MENU.map(({ title, icon }) => (
-          <li key={title}>
-            <button
-              type="button"
-              className="grid h-[3.9rem] w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-6 rounded-[1.35rem] border border-primary/65 bg-panel-gradient pr-5 pl-5 text-left transition-colors active:border-primary"
-            >
+        {MENU.map(({ title, icon, to }) => {
+          const className =
+            "grid h-[3.9rem] w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-6 rounded-[1.35rem] border border-primary/65 bg-panel-gradient pr-5 pl-5 text-left transition-colors active:border-primary";
+          const body = (
+            <>
               <svg viewBox="0 0 32 32" className="size-9 shrink-0" aria-hidden="true">
                 {icon}
               </svg>
               <span className="truncate text-lg font-semibold">{title}</span>
               <ChevronRight className="size-6 shrink-0 text-foreground" strokeWidth={2.75} aria-hidden="true" />
-            </button>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={title}>
+              {to ? (
+                <Link to={to} className={className}>
+                  {body}
+                </Link>
+              ) : (
+                <button type="button" className={className}>
+                  {body}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
