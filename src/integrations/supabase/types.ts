@@ -757,6 +757,11 @@ export type Database = {
         Args: { p_id: number; p_kind: string; p_note: string }
         Returns: undefined
       }
+      connect_wallet_account: {
+        Args: { p_wallet_address: string }
+        Returns: Json
+      }
+      generate_account_id: { Args: Record<PropertyKey, never>; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
