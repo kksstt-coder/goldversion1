@@ -1,30 +1,27 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { TRON_WALLET_ADDRESS_PATTERN } from "./wallet-account";
 
 const walletProfileSchema = z.object({
-  profileId: z.number(),
-  accountId: z.string(),
   username: z.string(),
   walletAddress: z.string(),
   registeredAt: z.string(),
-  lastLoginAt: z.string().nullable(),
-  balanceUsd: z.number(),
 });
 
 export type WalletProfile = z.infer<typeof walletProfileSchema>;
 
-/** The bearer session identifies the account; the client never supplies its user ID. */
+/**
+ * The wallet address is the account key, so any phone reaches the same account.
+ * Ownership is not proven by a signature: return display identity only, never
+ * balances, orders or anything that lets the caller act on the account.
+ */
 export const connectWalletAccount = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
     z.object({ walletAddress: z.string().regex(TRON_WALLET_ADDRESS_PATTERN) }).parse(input),
   )
-  .handler(async ({ data, context }): Promise<WalletProfile> => {
+  .handler(async ({ data }): Promise<WalletProfile> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: profile, error } = await supabaseAdmin.rpc("connect_wallet_account", {
-      p_user_id: context.userId,
       p_wallet_address: data.walletAddress,
     });
 

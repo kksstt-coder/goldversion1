@@ -1,20 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { supabase } from "@/integrations/supabase/client";
 import { connectWalletAccount, type WalletProfile } from "./wallet-account.functions";
 import type { WalletStatus } from "./use-imtoken-wallet";
-
-async function ensureAccountSession(): Promise<void> {
-  const { data, error } = await supabase.auth.getSession();
-  if (error) throw new Error("Could not restore your account session. Please try again.");
-  if (data.session) return;
-
-  const { data: anonymousData, error: signInError } = await supabase.auth.signInAnonymously();
-  if (signInError || !anonymousData.session) {
-    throw new Error("Could not start your account session. Please try again.");
-  }
-}
 
 /** Creates or restores the profile after the injected wallet has connected. */
 export function useWalletAccount(status: WalletStatus, address: string | null) {
@@ -25,16 +13,16 @@ export function useWalletAccount(status: WalletStatus, address: string | null) {
   const requestedAddress = useRef<string | null>(null);
 
   const { mutate } = useMutation({
-    mutationFn: async (walletAddress: string) => {
-      await ensureAccountSession();
-      return connectAccount({ data: { walletAddress } });
-    },
-    onSuccess: (nextProfile) => {
+    mutationFn: (walletAddress: string) => connectAccount({ data: { walletAddress } }),
+    onSuccess: (nextProfile, walletAddress) => {
+      // A slower reply for a previously connected wallet must not replace this one.
+      if (requestedAddress.current !== walletAddress) return;
       setProfile(nextProfile);
       setAccountError(null);
       queryClient.setQueryData(["wallet-profile", nextProfile.walletAddress], nextProfile);
     },
-    onError: () => {
+    onError: (_error, walletAddress) => {
+      if (requestedAddress.current !== walletAddress) return;
       setAccountError("Could not create your account. Please try again.");
     },
   });

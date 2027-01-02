@@ -45,3 +45,4 @@ use the editor.
 
 - Home, Market and Trade derive their selected Binance symbols from `src/lib/crypto-markets.ts`; streaming updates write into the shared quote Query cache. Why: all three screens must offer the same coins and consistent live values.
 - App images are real files in `src/assets/`, imported directly (`@/assets/name.webp`); never `.asset.json` CDN pointers. Why: the owner wants the GitHub repository to contain every asset.
+- Accounts are keyed by wallet address through the service-role `connect_wallet_account` function, with no Supabase session; it returns display identity only. Why: the same wallet must reach its account on any device, and an unsigned address proves no ownership.
